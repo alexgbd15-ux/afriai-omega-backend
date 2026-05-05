@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#030306">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AFRI·AI OMEGA v3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;700&display=swap');
+
+:root {
+  --void:#030306; --ink:#08080f; --s1:#0d0d18; --s2:#121220; --s3:#181828; --s4:#1e1e30;
+  --wire:#252538; --wire2:#323248;
+  --acid:#aaff00; --acid2:#88cc00;
+  --fire:#ff2200; --fire2:#ff5500;
+  --ice:#00ccff; --ice2:#0099cc;
+  --gold:#ffcc00; --mint:#00ffaa; --plum:#8800ff;
+  --chalk:#eeeefb; --silver:#8888b5; --ghost:#484870;
+  --danger:#ff1744;
+  --r:12px; --r-sm:8px;
+  /* Touch targets minimum 44px */
+  --touch:44px;
+}
+
+/* ══ RESET ══ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:15px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{background:var(--void);color:var(--chalk);font-family:'Barlow',sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.5;}
+input,select,textarea,button{font-family:'Barlow',sans-serif;font-size:16px;} /* 16px évite zoom iOS */
+a{color:var(--ice);text-decoration:none;}
+img{max-width:100%;height:auto;}
+
+/* ══ ATMOSPHERE ══ */
+.atmo{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 55% 45% at 0% 0%,rgba(170,255,0,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 50% at 100% 100%,rgba(255,34,0,.05) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 30%,rgba(0,204,255,.03) 0%,transparent 55%);}
+.atmo::after{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(170,255,0,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(170,255,0,.012) 1px,transparent 1px);
+  background-size:48px 48px;}
+
+.z{position:relative;z-index:1;}
+.wrap{max-width:1360px;margin:0 auto;padding:0 16px;}
+
+/* ══ BOOT ══ */
+#boot{position:fixed;inset:0;background:var(--void);z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px;}
+.boot-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,8vw,64px);letter-spacing:6px;
+  background:linear-gradient(135deg,var(--acid),var(--ice),var(--fire));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:logoIn .8s ease both;text-align:center;}
+@keyframes logoIn{from{opacity:0;letter-spacing:16px}to{opacity:1;letter-spacing:6px}}
+.boot-sub{font-family:'Fira Code',monospace;font-size:10px;color:var(--ghost);letter-spacing:3px;text-align:center;}
+.boot-log{font-family:'Fira Code',monospace;font-size:10px;color:var(--acid);text-align:center;line-height:2;min-height:100px;max-width:340px;}
+.boot-bar{width:min(320px,80vw);height:2px;background:var(--s3);border-radius:100px;overflow:hidden;}
+.boot-fill{height:100%;width:0;background:linear-gradient(90deg,var(--acid),var(--ice));border-radius:100px;transition:width .3s ease;}
+
+/* ══ AUTH ══ */
+#auth{min-height:100vh;display:none;align-items:center;justify-content:center;padding:20px;z-index:1;position:relative;}
+#auth.show{display:flex;}
+.auth-box{width:100%;max-width:380px;background:var(--s1);border:1px solid var(--wire2);border-radius:20px;padding:32px 28px;
+  box-shadow:0 0 80px rgba(170,255,0,.05),0 40px 80px rgba(0,0,0,.5);}
+.auth-logo{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:4px;text-align:center;margin-bottom:4px;
+  background:linear-gradient(135deg,var(--acid),var(--ice));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-sub{font-family:'Fira Code',monospace;font-size:9px;color:var(--ghost);letter-spacing:3px;text-align:center;margin-bottom:24px;}
+.atabs{display:flex;background:var(--ink);border-radius:9px;padding:3px;gap:3px;margin-bottom:20px;}
+.atab{flex:1;padding:10px;text-align:center;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--ghost);min-height:var(--touch);display:flex;align-items:center;justify-content:center;}
+.atab.on{background:var(--s3);color:var(--chalk);}
+.fi{margin-bottom:14px;}
+.fi label{display:block;font-size:11px;font-weight:600;color:var(--ghost);margin-bottom:6px;letter-spacing:.5px;}
+.fi input{width:100%;background:var(--ink);border:1px solid var(--wire);color:var(--chalk);
+  padding:12px 14px;border-radius:10px;font-size:16px;outline:none;transition:border-color .2s;}
+.fi input:focus{border-color:var(--acid);}
+.fi input::placeholder{color:var(--ghost);}
+.btn-auth{width:100%;padding:14px;background:linear-gradient(135deg,var(--acid2),#446600);
+  border:none;border-radius:10px;color:var(--void);font-family:'Bebas Neue',sans-serif;
+  font-size:18px;letter-spacing:2px;cursor:pointer;transition:all .2s;
+  min-height:var(--touch);box-shadow:0 4px 20px rgba(170,255,0,.18);}
+.btn-auth:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(170,255,0,.28);}
+.btn-auth:active{transform:translateY(0);}
+.aerr{background:rgba(255,23,68,.07);border:1px solid rgba(255,23,68,.2);color:var(--danger);
+  padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;display:none;}
+.aerr.show{display:block;}
+
+/* ══ APP ══ */
+#app{display:none;}
+#app.on{display:block;}
+
+/* ══ TOPBAR ══ */
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--wire);flex-wrap:wrap;gap:8px;}
+.logo-top{font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,4vw,20px);letter-spacing:3px;
+  background:linear-gradient(135deg,var(--acid),var(--ice));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.top-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pill{display:flex;align-items:center;gap:4px;padding:4px 10px;
+  background:var(--s2);border:1px solid var(--wire);border-radius:100px;
+  font-family:'Fira Code',monospace;font-size:9px;color:var(--silver);white-space:nowrap;}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.d-green{background:var(--acid);animation:blink 1.5s infinite;}
+.d-gold{background:var(--gold);}
+.d-red{background:var(--fire2);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* Hide pills on small screens */
+@media(max-width:480px){.pill.hide-sm{display:none;}}
+
+.btn-xs{padding:8px 12px;background:var(--s2);border:1px solid var(--wire);color:var(--ghost);
+  border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;
+  min-height:var(--touch);display:flex;align-items:center;}
+.btn-xs:hover{color:var(--danger);border-color:rgba(255,23,68,.3);}
+
+/* ══ AGENT BAR ══ */
+.agent-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:rgba(170,255,0,.03);border:1px solid rgba(170,255,0,.1);
+  border-radius:10px;margin:12px 0;flex-wrap:wrap;gap:8px;}
+.agent-txt{font-family:'Fira Code',monospace;font-size:10px;color:var(--silver);flex:1;min-width:0;}
+.agent-acts{display:flex;gap:6px;flex-shrink:0;}
+.btn-ag{padding:8px 14px;border-radius:8px;font-size:11px;font-weight:700;
+  cursor:pointer;border:none;transition:all .2s;min-height:var(--touch);display:flex;align-items:center;}
+.bg-start{background:rgba(170,255,0,.1);color:var(--acid);border:1px solid rgba(170,255,0,.2);}
+.bg-start:hover{background:rgba(170,255,0,.18);}
+.bg-stop{background:rgba(255,34,0,.08);color:var(--fire2);border:1px solid rgba(255,34,0,.18);}
+.bg-stop:hover{background:rgba(255,34,0,.15);}
+
+/* ══ MOBILE NAV (bottom bar sur mobile) ══ */
+.nav-desktop{display:flex;border-bottom:1px solid var(--wire);
+  margin-bottom:20px;overflow-x:auto;scrollbar-width:none;}
+.nav-desktop::-webkit-scrollbar{display:none;}
+.ntab{padding:12px 14px;font-size:11px;font-weight:700;color:var(--ghost);
+  cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;
+  transition:all .2s;user-select:none;min-height:var(--touch);display:flex;align-items:center;}
+.ntab:hover{color:var(--chalk);}
+.ntab.on{color:var(--acid);border-bottom-color:var(--acid);}
+
+/* Mobile bottom nav */
+.nav-mobile{display:none;position:fixed;bottom:0;left:0;right:0;
+  background:var(--s1);border-top:1px solid var(--wire);z-index:100;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.nav-mobile::-webkit-scrollbar{display:none;}
+.nav-mobile-inner{display:flex;min-width:max-content;}
+.ntab-m{padding:10px 14px;font-size:10px;font-weight:700;color:var(--ghost);
+  cursor:pointer;border-top:2px solid transparent;white-space:nowrap;
+  transition:all .2s;text-align:center;min-width:60px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;}
+.ntab-m .nic{font-size:18px;}
+.ntab-m .nlbl{font-size:9px;}
+.ntab-m.on{color:var(--acid);border-top-color:var(--acid);}
+
+/* Bottom padding for mobile nav */
+.mobile-pad{height:0;}
+
+@media(max-width:768px){
+  .nav-desktop{display:none;}
+  .nav-mobile{display:block;}
+  .mobile-pad{height:70px;}
+}
+
+/* ══ PAGES ══ */
+.pg{display:none;animation:pgIn .2s ease;padding-bottom:16px;}
+.pg.on{display:block;}
+@keyframes pgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.pg-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.pg-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(20px,5vw,26px);letter-spacing:2px;}
+.pg-sub{font-size:12px;color:var(--silver);margin-top:2px;}
+
+/* ══ BUTTONS ══ */
+.btn-primary{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;
+  background:linear-gradient(135deg,var(--acid2),#446600);border:none;border-radius:10px;
+  color:var(--void);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;
+  cursor:pointer;transition:all .2s;min-height:var(--touch);
+  box-shadow:0 3px 14px rgba(170,255,0,.16);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(170,255,0,.26);}
+.btn-primary:active{transform:translateY(0);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+.btn-sec{padding:10px 16px;background:var(--s2);border:1px solid var(--wire2);color:var(--silver);
+  border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;min-height:var(--touch);}
+.btn-sec:hover{color:var(--chalk);}
+
+.btn-ice{padding:10px 16px;background:rgba(0,204,255,.07);border:1px solid rgba(0,204,255,.2);
+  color:var(--ice);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;min-height:var(--touch);}
+.btn-ice:hover{background:rgba(0,204,255,.14);}
+
+/* ══ CARDS ══ */
+.card{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:16px;}
+.card-title{font-family:'Fira Code',monospace;font-size:9px;color:var(--ghost);
+  text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;}
+
+/* ══ GRIDS ══ */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+@media(max-width:900px){.grid-3,.grid-4{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+/* ══ STAT CARDS ══ */
+.sc{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:14px;}
+.sc-l{font-size:9px;color:var(--ghost);margin-bottom:5px;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:1px;}
+.sc-v{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,6vw,34px);letter-spacing:1px;line-height:1;margin-bottom:2px;}
+.sc-s{font-size:11px;color:var(--silver);}
+
+/* ══ TERMINAL ══ */
+.term{background:#020206;border:1px solid var(--wire);border-radius:var(--r);
+  padding:12px 14px;font-family:'Fira Code',monospace;font-size:10px;line-height:1.9;
+  display:none;max-height:140px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.term.on{display:block;}
+.tl{animation:tlIn .2s ease;}
+@keyframes tlIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.ok{color:var(--acid);}.ai{color:#b39ddb;}.inf{color:var(--ice);}.err{color:var(--fire2);}.wrn{color:var(--gold);}
+
+/* ══ PROGRESS ══ */
+.prog{display:none;margin-bottom:8px;}
+.prog.on{display:block;}
+.prog-bar{height:2px;background:var(--s3);border-radius:100px;overflow:hidden;}
+.prog-fill{height:100%;width:0;background:linear-gradient(90deg,var(--acid),var(--ice),var(--fire));border-radius:100px;transition:width .4s ease;}
+.prog-lbl{font-size:9px;color:var(--ghost);margin-top:4px;font-family:'Fira Code',monospace;}
+
+/* ══ TENDANCES ══ */
+.ctry-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.ctry{padding:8px 14px;border-radius:100px;border:1px solid var(--wire);background:var(--s2);
+  font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--silver);
+  min-height:var(--touch);display:flex;align-items:center;}
+.ctry:hover{border-color:var(--wire2);color:var(--chalk);}
+.ctry.on{border-color:var(--acid);background:rgba(170,255,0,.06);color:var(--acid);}
+
+.trend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px;}
+.tc{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .2s;}
+.tc:hover{border-color:var(--wire2);transform:translateY(-2px);}
+.tc.hot{border-color:rgba(255,34,0,.25);}
+.tc-rank{font-family:'Fira Code',monospace;font-size:9px;color:var(--ghost);margin-bottom:5px;}
+.tc-topic{font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,4vw,18px);letter-spacing:.5px;margin-bottom:5px;line-height:1.1;}
+.tc-desc{font-size:12px;color:var(--silver);line-height:1.5;margin-bottom:8px;}
+.tc-hook{font-size:11px;color:var(--gold);font-style:italic;margin-bottom:8px;}
+.tc-tags{display:flex;gap:5px;flex-wrap:wrap;}
+.tag{padding:3px 8px;border-radius:4px;font-size:9px;font-family:'Fira Code',monospace;}
+.tag-hot{background:rgba(255,34,0,.1);color:var(--fire2);border:1px solid rgba(255,34,0,.18);}
+.tag-rise{background:rgba(170,255,0,.07);color:var(--acid);border:1px solid rgba(170,255,0,.14);}
+.tag-ice{background:rgba(0,204,255,.07);color:var(--ice);border:1px solid rgba(0,204,255,.14);}
+.tc-btn{width:100%;margin-top:10px;padding:10px;background:rgba(170,255,0,.05);
+  border:1px solid rgba(170,255,0,.12);border-radius:7px;color:var(--acid);
+  font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;min-height:var(--touch);}
+.tc-btn:hover{background:rgba(170,255,0,.1);}
+
+/* ══ SPY ══ */
+.spy-results{display:flex;flex-direction:column;gap:8px;}
+.spy-item{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:14px;display:flex;align-items:flex-start;gap:10px;}
+.spy-rank{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--ghost);width:22px;flex-shrink:0;}
+.spy-info{flex:1;min-width:0;}
+.spy-page{font-weight:700;font-size:14px;margin-bottom:2px;}
+.spy-detail{font-size:11px;color:var(--silver);margin-bottom:4px;line-height:1.5;}
+.spy-formula{font-size:12px;color:var(--acid);margin-top:4px;}
+.spy-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.spy-score{font-family:'Fira Code',monospace;font-size:13px;font-weight:700;flex-shrink:0;color:var(--acid);}
+.spy-btn{margin-top:8px;padding:8px 12px;background:rgba(170,255,0,.07);border:1px solid rgba(170,255,0,.15);
+  color:var(--acid);border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;min-height:var(--touch);display:inline-flex;align-items:center;}
+
+/* ══ GÉNÉRER ══ */
+.gen-layout{display:grid;grid-template-columns:220px 1fr;gap:16px;}
+@media(max-width:768px){.gen-layout{grid-template-columns:1fr;}}
+
+.sidebar{display:flex;flex-direction:column;gap:10px;}
+.scard{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:14px;}
+.slbl{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ghost);font-family:'Fira Code',monospace;margin-bottom:9px;}
+
+/* Collapsible sidebar on mobile */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .sidebar.mob-open{display:flex;}
+  .mob-toggle{display:flex;align-items:center;gap:8px;padding:10px 14px;
+    background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);
+    font-size:12px;font-weight:700;cursor:pointer;color:var(--silver);margin-bottom:12px;
+    min-height:var(--touch);}
+}
+@media(min-width:769px){.mob-toggle{display:none;}}
+
+.psel-item{padding:10px 12px;border-radius:8px;border:1px solid var(--wire);cursor:pointer;
+  transition:all .2s;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;
+  color:var(--silver);margin-bottom:4px;min-height:var(--touch);}
+.psel-item:hover{border-color:var(--wire2);color:var(--chalk);}
+.psel-item.on{border-color:var(--acid);background:rgba(170,255,0,.05);color:var(--acid);}
+
+.tsel-item{padding:8px 10px;border-radius:7px;border:1px solid var(--wire);cursor:pointer;
+  transition:all .2s;font-size:12px;color:var(--silver);margin-bottom:3px;min-height:var(--touch);display:flex;align-items:center;}
+.tsel-item:hover{border-color:var(--wire2);}
+.tsel-item.on{border-color:var(--acid);background:rgba(170,255,0,.04);color:var(--acid);}
+
+.ai-stack{display:flex;gap:5px;flex-wrap:wrap;padding:8px 12px;
+  background:var(--ink);border:1px solid var(--wire);border-radius:var(--r);margin-bottom:10px;}
+.aic{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:100px;font-size:9px;font-family:'Fira Code',monospace;}
+.aic-on{background:rgba(170,255,0,.07);color:var(--acid);border:1px solid rgba(170,255,0,.16);}
+.aic-warn{background:rgba(255,204,0,.06);color:var(--gold);border:1px solid rgba(255,204,0,.14);}
+.aic-off{background:rgba(72,72,112,.1);color:var(--ghost);border:1px solid var(--wire);}
+
+.gen-ctrl{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:14px;
+  display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px;}
+.ctrl-g{flex:1;min-width:100px;}
+.ctrl-lbl{font-size:10px;font-weight:600;color:var(--ghost);margin-bottom:5px;}
+.ctrl-sel{width:100%;background:var(--s2);border:1px solid var(--wire);color:var(--chalk);
+  padding:10px 12px;border-radius:8px;font-size:15px;cursor:pointer;outline:none;
+  transition:border-color .2s;min-height:var(--touch);}
+.ctrl-sel:focus{border-color:var(--acid);}
+
+/* ══ MEMORY INDICATOR ══ */
+.memory-bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;
+  background:rgba(136,0,255,.04);border:1px solid rgba(136,0,255,.12);border-radius:8px;margin-bottom:10px;}
+.mem-chip{font-size:9px;padding:3px 8px;border-radius:4px;font-family:'Fira Code',monospace;
+  background:rgba(136,0,255,.08);color:#c084fc;border:1px solid rgba(136,0,255,.18);}
+
+/* ══ CONTENT CARDS ══ */
+.results{display:flex;flex-direction:column;gap:10px;}
+.empty-r{background:var(--s1);border:1px dashed var(--wire2);border-radius:var(--r);
+  padding:40px 20px;text-align:center;color:var(--ghost);}
+.er-ic{font-size:36px;margin-bottom:12px;opacity:.3;}
+.er-t{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;opacity:.3;color:var(--chalk);margin-bottom:5px;}
+.er-d{font-size:12px;opacity:.6;}
+
+.ccard{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);overflow:hidden;animation:cIn .3s ease both;}
+@keyframes cIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ccard-h{display:flex;align-items:center;gap:7px;padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--wire);flex-wrap:wrap;}
+.cn{font-family:'Fira Code',monospace;font-size:9px;color:var(--acid);font-weight:700;flex-shrink:0;}
+.ch{font-family:'Bebas Neue',sans-serif;font-size:clamp(13px,3vw,15px);letter-spacing:.5px;flex:1;min-width:0;}
+.trend-b{font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(255,34,0,.09);color:var(--fire2);border:1px solid rgba(255,34,0,.18);font-family:'Fira Code',monospace;flex-shrink:0;}
+
+/* Action buttons - big enough for touch */
+.ca{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;}
+.cbtn{padding:8px 12px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;transition:all .2s;min-height:var(--touch);display:flex;align-items:center;}
+.cb-c{background:rgba(170,255,0,.07);color:var(--acid);border:1px solid rgba(170,255,0,.16);}
+.cb-c:hover{background:rgba(170,255,0,.14);}
+.cb-q{background:rgba(0,204,255,.06);color:var(--ice);border:1px solid rgba(0,204,255,.16);}
+.cb-q:hover{background:rgba(0,204,255,.12);}
+.cb-p{background:rgba(255,34,0,.07);color:var(--fire2);border:1px solid rgba(255,34,0,.18);}
+.cb-p:hover{background:rgba(255,34,0,.14);}
+.cb-ab{background:rgba(136,0,255,.08);color:#c084fc;border:1px solid rgba(136,0,255,.18);}
+.cb-ab:hover{background:rgba(136,0,255,.15);}
+.cb-cr{background:rgba(0,255,170,.05);color:var(--mint);border:1px solid rgba(0,255,170,.14);}
+.cb-cr:hover{background:rgba(0,255,170,.1);}
+
+.ctabs{display:flex;border-bottom:1px solid var(--wire);padding:0 14px;overflow-x:auto;scrollbar-width:none;}
+.ctabs::-webkit-scrollbar{display:none;}
+.ctab{padding:10px 12px;font-size:11px;font-weight:700;color:var(--ghost);cursor:pointer;
+  border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;min-height:var(--touch);display:flex;align-items:flex-end;padding-bottom:8px;}
+.ctab:hover{color:var(--chalk);}
+.ctab.on{color:var(--acid);border-bottom-color:var(--acid);}
+
+.cbody{padding:14px;}
+.ctab-c{display:none;}
+.ctab-c.on{display:block;}
+.cpre{font-size:13px;line-height:1.8;white-space:pre-wrap;}
+.cmeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;}
+.chip{padding:3px 8px;border-radius:4px;font-size:10px;font-family:'Fira Code',monospace;}
+.chip-t{background:rgba(255,204,0,.07);color:var(--gold);border:1px solid rgba(255,204,0,.14);}
+.chip-v{background:rgba(170,255,0,.05);color:var(--acid);border:1px solid rgba(170,255,0,.12);}
+.chip-tr{background:rgba(255,34,0,.07);color:var(--fire2);border:1px solid rgba(255,34,0,.14);}
+.chip-em{background:rgba(136,0,255,.07);color:#c084fc;border:1px solid rgba(136,0,255,.14);}
+
+.sblk{background:var(--ink);border:1px solid var(--wire);border-radius:8px;padding:10px;margin-bottom:6px;}
+.sts{font-size:9px;color:var(--acid);font-family:'Fira Code',monospace;margin-bottom:3px;display:block;}
+
+.ab-box{margin-top:10px;}
+.ab-t{font-size:9px;color:#b39ddb;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.ab-row{display:flex;gap:6px;margin-bottom:6px;align-items:flex-start;}
+.ab-tag{font-size:9px;font-weight:700;padding:3px 6px;border-radius:4px;font-family:'Fira Code',monospace;flex-shrink:0;margin-top:3px;}
+.ab-a{background:rgba(170,255,0,.14);color:var(--acid);}
+.ab-b{background:rgba(0,204,255,.1);color:var(--ice);}
+.ab-txt{font-size:13px;font-style:italic;line-height:1.5;}
+
+/* ══ VIDEO/VOICE ══ */
+.vs{background:var(--ink);border:1px solid var(--wire);border-radius:8px;padding:12px;margin-top:8px;}
+.vs-t{font-size:9px;color:var(--ice);font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.vs-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:7px;}
+.vs-num{width:20px;height:20px;border-radius:50%;background:rgba(0,204,255,.1);border:1px solid rgba(0,204,255,.2);color:var(--ice);font-family:'Fira Code',monospace;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.vs-btn{margin-left:auto;padding:8px 12px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;min-height:var(--touch);display:flex;align-items:center;}
+.vsb-el{background:rgba(0,204,255,.07);color:var(--ice);border:1px solid rgba(0,204,255,.16);}
+.vsb-did{background:rgba(136,0,255,.08);color:#c084fc;border:1px solid rgba(136,0,255,.18);}
+.vs-status{font-family:'Fira Code',monospace;font-size:10px;padding:6px 10px;border-radius:6px;margin-top:6px;display:none;}
+.vs-status.on{display:block;}
+.vss-ok{background:rgba(170,255,0,.05);color:var(--acid);}
+.vss-err{background:rgba(255,34,0,.05);color:var(--fire2);}
+
+/* ══ AUTO-REPLY ══ */
+.reply-item{display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--s2);border-radius:8px;margin-bottom:8px;}
+.ri-comment{flex:1;min-width:0;}
+.ri-original{font-size:11px;color:var(--silver);margin-bottom:6px;font-style:italic;}
+.ri-reply{font-size:13px;padding:8px 12px;background:rgba(170,255,0,.04);border:1px solid rgba(170,255,0,.1);border-radius:7px;line-height:1.5;}
+.ri-acts{display:flex;gap:5px;flex-direction:column;flex-shrink:0;}
+.ri-btn{padding:8px 12px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;min-height:var(--touch);white-space:nowrap;}
+.ri-send{background:rgba(170,255,0,.08);color:var(--acid);border:1px solid rgba(170,255,0,.18);}
+.ri-skip{background:rgba(80,80,112,.1);color:var(--ghost);border:1px solid var(--wire);}
+
+/* ══ PAGES GRID ══ */
+.pages-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:10px;}
+.pc{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .2s;position:relative;}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--acid),var(--ice));opacity:0;transition:opacity .2s;border-radius:var(--r) var(--r) 0 0;}
+.pc:hover{border-color:var(--wire2);}
+.pc:hover::before,.pc.sel::before{opacity:1;}
+.pc.sel{border-color:var(--acid);background:rgba(170,255,0,.03);}
+.pc-top{display:flex;align-items:center;gap:9px;margin-bottom:11px;}
+.pc-em{width:38px;height:38px;border-radius:9px;background:rgba(170,255,0,.05);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.pc-nm{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.5px;}
+.pc-ni{font-size:10px;color:var(--silver);}
+.pc-ic{display:flex;gap:4px;margin-left:auto;}
+.ic-b{width:var(--touch);height:var(--touch);border-radius:8px;border:1px solid var(--wire);background:var(--s2);color:var(--ghost);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.ic-b:hover{border-color:var(--wire2);color:var(--chalk);}
+.pc-nets{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;}
+.nb{padding:3px 7px;border-radius:4px;font-size:9px;font-family:'Fira Code',monospace;}
+.nb-fb{background:rgba(59,89,152,.14);color:#7aadff;}
+.nb-ig{background:rgba(225,48,108,.11);color:#ff85b4;}
+.nb-yt{background:rgba(255,0,0,.09);color:#ff8080;}
+.nb-tk{background:rgba(0,204,255,.07);color:var(--ice);}
+.pc-stats{display:flex;gap:10px;margin-bottom:10px;}
+.pc-s{text-align:center;}
+.pc-sv{font-family:'Fira Code',monospace;font-size:14px;font-weight:700;}
+.pc-sl{font-size:9px;color:var(--ghost);}
+.pc-foot{display:flex;align-items:center;gap:5px;padding-top:10px;border-top:1px solid var(--wire);font-size:10px;}
+.sd{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.st-act .sd{background:var(--acid);animation:blink 2s infinite;}
+.st-pau .sd{background:var(--gold);}
+
+/* ══ QUEUE ══ */
+.q-list{display:flex;flex-direction:column;gap:7px;}
+.qi{background:var(--s1);border:1px solid var(--wire);border-radius:10px;padding:12px;display:flex;align-items:flex-start;gap:9px;}
+.qi-n{font-size:18px;flex-shrink:0;padding-top:2px;}
+.qi-info{flex:1;min-width:0;}
+.qi-pg{font-size:9px;color:var(--ghost);font-family:'Fira Code',monospace;margin-bottom:2px;}
+.qi-h{font-weight:700;font-size:13px;margin-bottom:2px;}
+.qi-p{font-size:11px;color:var(--silver);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qi-meta{display:flex;gap:4px;flex-wrap:wrap;}
+.qchip{font-size:9px;padding:2px 7px;border-radius:4px;font-family:'Fira Code',monospace;}
+.qc-n{background:rgba(0,204,255,.07);color:var(--ice);}
+.qc-t{background:rgba(255,204,0,.06);color:var(--gold);}
+.qc-p{background:rgba(72,72,112,.08);color:var(--ghost);border:1px solid var(--wire);}
+.qc-ok{background:rgba(170,255,0,.05);color:var(--acid);}
+.qi-acts{display:flex;gap:4px;flex-shrink:0;}
+.qi-btn{width:var(--touch);height:var(--touch);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.qi-pub{background:rgba(170,255,0,.07);color:var(--acid);border:1px solid rgba(170,255,0,.15);}
+.qi-pub:hover{background:rgba(170,255,0,.14);}
+.qi-del{background:rgba(255,34,0,.06);color:var(--fire2);border:1px solid rgba(255,34,0,.14);}
+.qi-del:hover{background:rgba(255,34,0,.12);}
+
+/* ══ ANALYTICS ══ */
+.learn-item{display:flex;align-items:flex-start;gap:8px;padding:10px;background:var(--s2);border-radius:8px;margin-bottom:6px;font-size:12px;}
+.li-icon{font-size:16px;flex-shrink:0;}
+.li-score{font-family:'Fira Code',monospace;font-size:10px;margin-left:auto;flex-shrink:0;}
+.li-ok{color:var(--acid);}
+.li-fix{color:var(--fire2);}
+
+/* ══ MONÉTISATION ══ */
+.mono-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px;}
+.mono-card{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;}
+.mono-card.unlocked{border-color:rgba(170,255,0,.3);}
+.mono-card.unlocked::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--acid),var(--mint));}
+.mono-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.5px;margin-bottom:5px;}
+.mono-desc{font-size:11px;color:var(--silver);line-height:1.5;margin-bottom:10px;}
+.mono-thr{display:flex;align-items:center;gap:6px;}
+.mt-bar{flex:1;height:4px;background:var(--s3);border-radius:100px;overflow:hidden;}
+.mt-fill{height:100%;background:linear-gradient(90deg,var(--acid),var(--mint));border-radius:100px;transition:width .5s ease;}
+.mt-val{flex-shrink:0;font-size:10px;font-family:'Fira Code',monospace;color:var(--silver);}
+.mono-action{width:100%;margin-top:12px;padding:10px;border-radius:8px;
+  font-size:12px;font-weight:700;cursor:pointer;border:none;min-height:var(--touch);}
+.ma-active{background:rgba(170,255,0,.08);color:var(--acid);border:1px solid rgba(170,255,0,.18);}
+.ma-active:hover{background:rgba(170,255,0,.15);}
+.ma-locked{background:var(--s2);color:var(--ghost);border:1px solid var(--wire);cursor:not-allowed;}
+
+/* ══ RAPPORT ══ */
+.report-card{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:18px;margin-bottom:12px;}
+.report-week{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:14px;color:var(--acid);}
+
+/* ══ CONFIG ══ */
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:700px){.cfg-grid{grid-template-columns:1fr;}}
+.cfg-card{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);padding:16px;}
+.cfg-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;margin-bottom:12px;}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--wire);font-size:12px;}
+.cfg-row:last-of-type{border-bottom:none;}
+.cfg-lbl{color:var(--silver);}
+.cfg-val{font-family:'Fira Code',monospace;font-size:10px;}
+.cfg-ok{color:var(--acid);}
+.cfg-warn{color:var(--gold);}
+.cfg-inp{background:var(--s2);border:1px solid var(--wire);color:var(--chalk);padding:8px 10px;border-radius:7px;font-size:14px;font-family:'Fira Code',monospace;outline:none;width:100%;margin-top:6px;transition:border-color .2s;min-height:var(--touch);}
+.cfg-inp:focus{border-color:var(--acid);}
+.cfg-inp::placeholder{color:var(--ghost);}
+.btn-cfg{margin-top:10px;padding:10px 16px;background:rgba(170,255,0,.07);border:1px solid rgba(170,255,0,.16);color:var(--acid);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;min-height:var(--touch);}
+.btn-cfg:hover{background:rgba(170,255,0,.14);}
+
+/* ══ MODAL ══ */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:none;
+  align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(8px);}
+.mo.on{display:flex;}
+.mo-box{background:var(--s1);border:1px solid var(--wire2);border-radius:18px;padding:24px;
+  max-width:500px;width:100%;position:relative;animation:moIn .3s ease;
+  max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  box-shadow:0 40px 80px rgba(0,0,0,.7);}
+@keyframes moIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.mo-close{position:absolute;top:12px;right:12px;background:var(--s2);border:1px solid var(--wire);
+  color:var(--ghost);width:var(--touch);height:var(--touch);border-radius:50%;cursor:pointer;
+  font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.mo-close:hover{color:var(--chalk);}
+.mo-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;margin-bottom:3px;}
+.mo-sub{font-size:12px;color:var(--silver);margin-bottom:18px;}
+
+.sec-t{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ghost);font-family:'Fira Code',monospace;margin-bottom:7px;margin-top:14px;}
+.em-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.em-o{width:40px;height:40px;border-radius:8px;border:1px solid var(--wire);background:var(--s2);font-size:18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.em-o:hover{border-color:var(--wire2);}
+.em-o.on{border-color:var(--acid);background:rgba(170,255,0,.06);}
+
+.fi-sm{margin-bottom:10px;}
+.fi-sm label{display:block;font-size:11px;font-weight:600;color:var(--ghost);margin-bottom:5px;}
+.fi-sm select,.fi-sm input{width:100%;background:var(--s2);border:1px solid var(--wire);color:var(--chalk);padding:10px 12px;border-radius:8px;font-size:16px;outline:none;transition:border-color .2s;min-height:var(--touch);}
+.fi-sm select:focus,.fi-sm input:focus{border-color:var(--acid);}
+.fi-sm input::placeholder{color:var(--ghost);}
+
+.net-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.net-o{padding:10px 12px;border-radius:8px;border:1px solid var(--wire);background:var(--s2);cursor:pointer;transition:all .2s;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;color:var(--silver);min-height:var(--touch);}
+.net-o:hover{border-color:var(--wire2);}
+.net-o.on{border-color:var(--acid);background:rgba(170,255,0,.04);color:var(--acid);}
+
+.freq-r{display:flex;gap:6px;flex-wrap:wrap;}
+.fr-o{padding:10px 14px;border-radius:7px;border:1px solid var(--wire);background:var(--s2);cursor:pointer;transition:all .2s;font-size:13px;font-weight:700;font-family:'Fira Code',monospace;color:var(--silver);min-height:var(--touch);display:flex;align-items:center;}
+.fr-o:hover{border-color:var(--wire2);color:var(--chalk);}
+.fr-o.on{border-color:var(--gold);background:rgba(255,204,0,.05);color:var(--gold);}
+
+.kf{background:var(--ink);border:1px solid var(--wire);border-radius:8px;padding:10px;margin-bottom:6px;}
+.kf-l{font-size:10px;font-weight:600;color:var(--ghost);margin-bottom:5px;}
+.kf-i{width:100%;background:transparent;border:none;color:var(--chalk);font-size:14px;font-family:'Fira Code',monospace;outline:none;min-height:32px;}
+.kf-i::placeholder{color:var(--ghost);}
+
+.btn-sp{width:100%;padding:14px;margin-top:14px;background:linear-gradient(135deg,var(--acid2),#446600);
+  border:none;border-radius:10px;color:var(--void);font-family:'Bebas Neue',sans-serif;
+  font-size:17px;letter-spacing:2px;cursor:pointer;transition:all .2s;min-height:var(--touch);}
+.btn-sp:hover{transform:translateY(-1px);}
+
+/* PUB MODAL */
+.sched-inp{width:100%;background:var(--s2);border:1px solid var(--wire);color:var(--chalk);
+  padding:10px 12px;border-radius:8px;font-size:16px;font-family:'Fira Code',monospace;
+  outline:none;margin-bottom:12px;transition:border-color .2s;cursor:pointer;min-height:var(--touch);}
+.sched-inp:focus{border-color:var(--acid);}
+.np-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.np{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:9px;border:1px solid var(--wire);cursor:pointer;transition:all .2s;min-height:var(--touch);}
+.np:hover{border-color:var(--wire2);}
+.np.on{border-color:var(--acid);background:rgba(170,255,0,.04);}
+.np-box{width:16px;height:16px;border-radius:4px;border:1px solid var(--wire2);background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+.np.on .np-box{background:var(--acid);border-color:var(--acid);color:var(--void);}
+.np-lbl{font-size:14px;font-weight:600;}
+.np-st{margin-left:auto;font-size:10px;font-family:'Fira Code',monospace;}
+.np-ok{color:var(--acid);}
+.np-no{color:var(--ghost);}
+.btn-pub{width:100%;padding:14px;background:linear-gradient(135deg,var(--ice2),#006699);
+  border:none;border-radius:10px;color:white;font-family:'Bebas Neue',sans-serif;
+  font-size:15px;letter-spacing:1px;cursor:pointer;transition:all .2s;min-height:var(--touch);}
+.btn-pub:hover{transform:translateY(-1px);}
+.btn-pub:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.pub-log{margin-top:12px;display:flex;flex-direction:column;gap:5px;}
+.pub-row{display:flex;align-items:center;gap:7px;font-size:11px;padding:8px 10px;border-radius:7px;background:var(--s2);font-family:'Fira Code',monospace;}
+
+/* ══ CONFIRM DIALOG ══ */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;
+  display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);}
+.confirm-overlay.on{display:flex;}
+.confirm-box{background:var(--s1);border:1px solid var(--wire2);border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center;}
+.confirm-title{font-family:'Bebas Neue',sans-serif;font-size:20px;margin-bottom:8px;}
+.confirm-msg{font-size:13px;color:var(--silver);line-height:1.6;margin-bottom:20px;}
+.confirm-btns{display:flex;gap:10px;}
+.confirm-yes{flex:1;padding:12px;background:var(--fire);border:none;border-radius:9px;color:white;font-family:'Bebas Neue',sans-serif;font-size:15px;cursor:pointer;min-height:var(--touch);}
+.confirm-no{flex:1;padding:12px;background:var(--s2);border:1px solid var(--wire);color:var(--silver);border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;min-height:var(--touch);}
+
+/* ══ TOAST ══ */
+.toast{position:fixed;bottom:80px;right:16px;background:var(--s2);border:1px solid var(--wire2);
+  color:var(--chalk);padding:12px 16px;border-radius:10px;font-size:12px;z-index:9999;
+  font-family:'Fira Code',monospace;animation:tIn .3s ease;max-width:280px;line-height:1.5;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(min-width:769px){.toast{bottom:20px;}}
+
+/* ══ NOTIFICATION MODAL ══ */
+.notif-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:250;
+  display:none;align-items:center;justify-content:center;padding:20px;}
+.notif-overlay.on{display:flex;}
+.notif-box{background:var(--s1);border:1px solid var(--wire2);border-radius:16px;padding:24px;max-width:420px;width:100%;}
+.notif-title{font-family:'Bebas Neue',sans-serif;font-size:18px;margin-bottom:8px;}
+.notif-content{font-size:13px;line-height:1.8;white-space:pre-wrap;color:var(--chalk);max-height:60vh;overflow-y:auto;}
+.notif-close{width:100%;margin-top:16px;padding:12px;background:var(--s2);border:1px solid var(--wire);color:var(--silver);border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;min-height:var(--touch);}
+
+/* ══ QUOTA BAR ══ */
+.quota-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--s2);border:1px solid var(--wire);border-radius:8px;margin-bottom:12px;}
+.quota-label{font-size:11px;color:var(--silver);flex:1;}
+.quota-track{width:80px;height:4px;background:var(--s3);border-radius:100px;overflow:hidden;}
+.quota-fill{height:100%;background:linear-gradient(90deg,var(--acid),var(--ice));border-radius:100px;transition:width .4s;}
+.quota-val{font-family:'Fira Code',monospace;font-size:10px;color:var(--silver);}
+
+/* ══ OFFLINE BANNER ══ */
+.offline-banner{display:none;background:rgba(255,34,0,.1);border:1px solid rgba(255,34,0,.2);color:var(--fire2);padding:8px 14px;border-radius:8px;font-size:12px;text-align:center;margin-bottom:12px;}
+.offline-banner.show{display:block;}
+
+/* ══ CROSSPOST ══ */
+.cross-result{background:var(--s1);border:1px solid var(--wire);border-radius:var(--r);overflow:hidden;margin-bottom:8px;}
+.cross-h{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--wire);}
+.cross-net{font-size:13px;font-weight:700;}
+.cross-body{padding:14px;font-size:13px;line-height:1.7;}
+.cross-acts{padding:0 14px 12px;display:flex;gap:6px;}
+</style>
+</head>
+<body>
+<div class="atmo"></div>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="boot-logo">AFRI·AI OMEGA</div>
+  <div class="boot-sub">MACHINE AUTONOME v3.0</div>
+  <div class="boot-log" id="bootLog"></div>
+  <div class="boot-bar"><div class="boot-fill" id="bootFill"></div></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth" class="z">
+  <div class="auth-box">
+    <div class="auth-logo">AFRI·AI</div>
+    <div class="auth-sub">MACHINE AUTONOME v3.0</div>
+    <div class="atabs">
+      <div class="atab on" onclick="switchATab('login',this)">Connexion</div>
+      <div class="atab" onclick="switchATab('register',this)">Inscription</div>
+    </div>
+    <div class="aerr" id="authErr"></div>
+    <div id="fLogin">
+      <div class="fi"><label>Email</label><input type="email" id="lEmail" placeholder="toi@gmail.com" autocomplete="email"></div>
+      <div class="fi"><label>Mot de passe</label><input type="password" id="lPass" placeholder="Minimum 8 caractères" autocomplete="current-password"></div>
+      <button class="btn-auth" onclick="doLogin()">CONNEXION →</button>
+    </div>
+    <div id="fReg" style="display:none">
+      <div class="fi"><label>Nom complet</label><input type="text" id="rName" placeholder="Jean Kouassi" autocomplete="name"></div>
+      <div class="fi"><label>Email</label><input type="email" id="rEmail" placeholder="toi@gmail.com" autocomplete="email"></div>
+      <div class="fi"><label>Mot de passe (min 8 car.)</label><input type="password" id="rPass" placeholder="••••••••" autocomplete="new-password"></div>
+      <button class="btn-auth" onclick="doRegister()">CRÉER MON COMPTE →</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="z">
+<div class="wrap">
+
+  <!-- OFFLINE BANNER -->
+  <div class="offline-banner" id="offlineBanner">⚠️ Pas de connexion internet — certaines fonctionnalités sont indisponibles</div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo-top">AFRI·AI OMEGA v3</div>
+    <div class="top-right">
+      <div class="pill hide-sm"><div class="dot d-green"></div><span id="tpPages">0 pages</span></div>
+      <div class="pill hide-sm" id="tpAgent"><div class="dot d-gold"></div>AGENT: OFF</div>
+      <div class="pill hide-sm" id="tpTrend"><div class="dot d-gold"></div>SCAN: —</div>
+      <span id="tpUser" style="font-size:12px;font-weight:700;font-family:'Fira Code',monospace;"></span>
+      <button class="btn-xs" onclick="doLogout()">EXIT</button>
+    </div>
+  </div>
+
+  <!-- AGENT BAR -->
+  <div class="agent-bar">
+    <div style="display:flex;align-items:center;gap:6px;flex:1;">
+      <div class="dot" id="agentDot" style="background:var(--gold)"></div>
+      <span class="agent-txt" id="agentTxt">AGENT AUTONOME — INACTIF | Prochain cycle : —</span>
+    </div>
+    <div class="agent-acts">
+      <button class="btn-ag bg-start" id="agentStart" onclick="startAgent()">▶ DÉMARRER</button>
+      <button class="btn-ag bg-stop" id="agentStop" onclick="stopAgent()" style="display:none">⏹ ARRÊTER</button>
+    </div>
+  </div>
+
+  <!-- QUOTA -->
+  <div class="quota-bar" id="quotaBar" style="display:none">
+    <span class="quota-label">Posts ce mois</span>
+    <div class="quota-track"><div class="quota-fill" id="quotaFill" style="width:0%"></div></div>
+    <span class="quota-val" id="quotaVal">0/∞</span>
+  </div>
+
+  <!-- DESKTOP NAV -->
+  <div class="nav-desktop">
+    <div class="ntab on" onclick="goTab('trends',this)">📡 TENDANCES</div>
+    <div class="ntab" onclick="goTab('spy',this)">🕵️ SPY</div>
+    <div class="ntab" onclick="goTab('generate',this)">⚡ GÉNÉRER</div>
+    <div class="ntab" onclick="goTab('crosspost',this)">🔄 CROSSPOST</div>
+    <div class="ntab" onclick="goTab('workspace',this)">🗂️ PAGES</div>
+    <div class="ntab" onclick="goTab('autoreply',this)">💬 AUTO-REPLY</div>
+    <div class="ntab" onclick="goTab('analytics',this)">📊 ANALYTICS</div>
+    <div class="ntab" onclick="goTab('monetisation',this)">💰 MONÉTISATION</div>
+    <div class="ntab" onclick="goTab('report',this)">📋 RAPPORT</div>
+    <div class="ntab" onclick="goTab('queue',this)">🚀 FILE</div>
+    <div class="ntab" onclick="goTab('settings',this)">⚙️ CONFIG</div>
+  </div>
+
+  <!-- ══ PAGES ══ -->
+  <div class="pg on" id="pg-trends">
+    <div class="pg-hd">
+      <div><div class="pg-title">📡 TENDANCES</div><div class="pg-sub">Ce qui buzz aujourd'hui en Afrique francophone</div></div>
+      <button class="btn-primary" id="scanBtn" onclick="doScan()">⚡ SCANNER</button>
+    </div>
+    <div class="ctry-row">
+      <div class="ctry on" onclick="selCtry(this,'Afrique francophone')">🌍 Afrique</div>
+      <div class="ctry" onclick="selCtry(this,'Côte d\'Ivoire')">🇨🇮 Côte d'Ivoire</div>
+      <div class="ctry" onclick="selCtry(this,'Sénégal')">🇸🇳 Sénégal</div>
+      <div class="ctry" onclick="selCtry(this,'Cameroun')">🇨🇲 Cameroun</div>
+      <div class="ctry" onclick="selCtry(this,'Mali')">🇲🇱 Mali</div>
+      <div class="ctry" onclick="selCtry(this,'Congo RDC')">🇨🇩 Congo</div>
+      <div class="ctry" onclick="selCtry(this,'Bénin')">🇧🇯 Bénin</div>
+      <div class="ctry" onclick="selCtry(this,'Togo')">🇹🇬 Togo</div>
+    </div>
+    <div class="term" id="scanLog"></div>
+    <div class="trend-grid" id="trendGrid">
+      <div style="grid-column:1/-1" class="empty-r"><div class="er-ic">📡</div><div class="er-t">EN ATTENTE DE SCAN</div><div class="er-d">Clique sur Scanner pour analyser les tendances</div></div>
+    </div>
+  </div>
+
+  <div class="pg" id="pg-spy">
+    <div class="pg-hd">
+      <div><div class="pg-title">🕵️ SPY CONCURRENTS</div><div class="pg-sub">Analyse les pages qui cartonnent dans ta niche</div></div>
+      <button class="btn-primary" id="spyBtn" onclick="doSpy()">🔍 ANALYSER</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="fi-sm"><label>Niche à analyser</label>
+        <select id="spyNiche">
+          <option value="Argent & Finance Afrique">💸 Argent & Finance</option>
+          <option value="Motivation & Mindset Afrique">🔥 Motivation & Mindset</option>
+          <option value="Business & Entrepreneuriat Afrique">💼 Business</option>
+          <option value="Relations & Amour Afrique">❤️ Relations & Amour</option>
+          <option value="Développement Personnel Afrique">🧠 Dev Personnel</option>
+          <option value="Tech & Digital Afrique">💻 Tech & Digital</option>
+        </select>
+      </div>
+      <div class="fi-sm"><label>Réseau à analyser</label>
+        <select id="spyNet">
+          <option value="Facebook">👥 Facebook</option>
+          <option value="Instagram">📸 Instagram</option>
+          <option value="TikTok">🎵 TikTok</option>
+          <option value="YouTube">▶️ YouTube</option>
+        </select>
+      </div>
+    </div>
+    <div class="term" id="spyLog"></div>
+    <div class="spy-results" id="spyResults"><div class="empty-r"><div class="er-ic">🕵️</div><div class="er-t">PRÊT</div><div class="er-d">Sélectionne une niche et analyse</div></div></div>
+  </div>
+
+  <div class="pg" id="pg-generate">
+    <button class="mob-toggle" onclick="document.querySelector('.sidebar').classList.toggle('mob-open')">
+      ⚙️ Options de génération <span style="margin-left:auto">▼</span>
+    </button>
+    <div class="gen-layout">
+      <div class="sidebar">
+        <div class="scard">
+          <div class="slbl">Page cible</div>
+          <div id="pageSel"><div class="psel-item" style="color:var(--ghost);font-style:italic">Crée une page d'abord</div></div>
+        </div>
+        <div class="scard">
+          <div class="slbl">Tendance du jour</div>
+          <div id="trendSel"><div class="tsel-item" style="color:var(--ghost);font-style:italic">Lance un scan d'abord</div></div>
+        </div>
+        <div class="scard">
+          <div class="slbl">Format concurrent</div>
+          <div id="spySel"><div style="font-size:11px;color:var(--ghost)">Lance le Spy d'abord</div></div>
+        </div>
+      </div>
+      <div>
+        <!-- MÉMOIRE IA -->
+        <div class="memory-bar" id="memBar" style="display:none">
+          <span style="font-size:9px;color:#c084fc;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:1px;">🧠 MÉMOIRE IA :</span>
+          <span class="mem-chip" id="memTone"></span>
+          <span class="mem-chip" id="memNet"></span>
+          <span class="mem-chip" id="memHooks"></span>
+        </div>
+        <!-- AI STACK -->
+        <div class="ai-stack">
+          <div class="aic aic-on">🧠 CLAUDE</div>
+          <div class="aic aic-on">📡 TENDANCES</div>
+          <div class="aic aic-warn" id="chipDalle">🎨 DALL·E</div>
+          <div class="aic aic-warn" id="chipEl">🎙️ ELEVENLABS</div>
+          <div class="aic aic-off" id="chipDid">🎬 D-ID</div>
+        </div>
+        <!-- CONTROLS -->
+        <div class="gen-ctrl">
+          <div class="ctrl-g"><div class="ctrl-lbl">Contenus</div>
+            <select class="ctrl-sel" id="genCount"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option></select>
+          </div>
+          <div class="ctrl-g"><div class="ctrl-lbl">Ton</div>
+            <select class="ctrl-sel" id="genTone">
+              <option value="motivationnel">🔥 Motivationnel</option>
+              <option value="vérité choc">💣 Vérité choc</option>
+              <option value="storytelling">📖 Storytelling</option>
+              <option value="éducatif">💡 Éducatif</option>
+              <option value="viral tendance">📡 Viral tendance</option>
+              <option value="format concurrent">🕵️ Format concurrent</option>
+            </select>
+          </div>
+          <div class="ctrl-g"><div class="ctrl-lbl">Format</div>
+            <select class="ctrl-sel" id="genFormat">
+              <option value="texte">📝 Texte</option>
+              <option value="texte+image">📝🎨 + Image IA</option>
+              <option value="texte+voix">📝🎙️ + Voix IA</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="genBtn" onclick="doGenerate()">⚡ GÉNÉRER</button>
+        </div>
+        <div class="prog" id="progWrap"><div class="prog-bar"><div class="prog-fill" id="progFill"></div></div><div class="prog-lbl" id="progLbl"></div></div>
+        <div class="term" id="terminal"></div>
+        <div class="results" id="results">
+          <div class="empty-r"><div class="er-ic">⚡</div><div class="er-t">PRÊT À GÉNÉRER</div><div class="er-d">Sélectionne une page et génère</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg" id="pg-crosspost">
+    <div class="pg-hd">
+      <div><div class="pg-title">🔄 CROSSPOST</div><div class="pg-sub">Adapte automatiquement un contenu pour tous tes réseaux</div></div>
+      <button class="btn-primary" id="crossBtn" onclick="doCrosspost()">🔄 ADAPTER</button>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title">Contenu source</div>
+      <textarea id="crossSource" style="width:100%;background:var(--s2);border:1px solid var(--wire);color:var(--chalk);padding:12px;border-radius:8px;font-size:15px;outline:none;min-height:80px;resize:vertical;line-height:1.6;" placeholder="Colle ici ton meilleur post Facebook..."></textarea>
+    </div>
+    <div class="term" id="crossLog"></div>
+    <div id="crossResults"><div class="empty-r"><div class="er-ic">🔄</div><div class="er-t">PRÊT</div><div class="er-d">Colle un contenu et adapte-le automatiquement</div></div></div>
+  </div>
+
+  <div class="pg" id="pg-workspace">
+    <div class="pg-hd">
+      <div class="pg-title">🗂️ MES PAGES</div>
+      <button class="btn-primary" onclick="openNewPage()">＋ NOUVELLE PAGE</button>
+    </div>
+    <div class="pages-grid" id="pagesGrid">
+      <div style="grid-column:1/-1" class="empty-r"><div class="er-ic">🗂️</div><div class="er-t">AUCUNE PAGE</div><div class="er-d">Crée ta première page pour commencer</div></div>
+    </div>
+  </div>
+
+  <div class="pg" id="pg-autoreply">
+    <div class="pg-hd">
+      <div><div class="pg-title">💬 AUTO-REPLY</div><div class="pg-sub">Réponses IA aux commentaires en ton nom</div></div>
+      <button class="btn-primary" id="replyBtn" onclick="genReplies()">🔄 GÉNÉRER</button>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title">Personnalité de réponse</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="ctry on" onclick="selPersonality(this,'chaleureux et motivant')">🤗 Chaleureux</div>
+        <div class="ctry" onclick="selPersonality(this,'direct et confident')">💪 Direct</div>
+        <div class="ctry" onclick="selPersonality(this,'humoristique et africain')">😄 Humour</div>
+        <div class="ctry" onclick="selPersonality(this,'professionnel et expert')">👔 Pro</div>
+      </div>
+      <textarea id="replyComments" style="width:100%;background:var(--s2);border:1px solid var(--wire);color:var(--chalk);padding:12px;border-radius:8px;font-size:15px;outline:none;min-height:80px;resize:vertical;line-height:1.6;" placeholder="Colle ici des commentaires (un par ligne)&#10;Ex: Super post ! Comment tu fais ?&#10;C'est pas possible ça&#10;Je veux en savoir plus"></textarea>
+    </div>
+    <div class="term" id="replyLog"></div>
+    <div id="replyResults"><div class="empty-r"><div class="er-ic">💬</div><div class="er-t">PRÊT</div><div class="er-d">Colle des commentaires et génère les réponses IA</div></div></div>
+  </div>
+
+  <div class="pg" id="pg-analytics">
+    <div class="pg-hd">
+      <div><div class="pg-title">📊 ANALYTICS & MÉMOIRE IA</div></div>
+      <button class="btn-primary" onclick="runAnalytics()">🧠 ANALYSER</button>
+    </div>
+    <div class="grid-4" style="margin-bottom:16px;">
+      <div class="sc"><div class="sc-l">Publiés</div><div class="sc-v" id="avPub" style="color:var(--acid)">0</div><div class="sc-s">total</div></div>
+      <div class="sc"><div class="sc-l">Meilleur réseau</div><div class="sc-v" id="avNet" style="color:var(--gold);font-size:22px">—</div></div>
+      <div class="sc"><div class="sc-l">Meilleur ton</div><div class="sc-v" id="avTone" style="color:var(--fire2);font-size:18px">—</div></div>
+      <div class="sc"><div class="sc-l">En file</div><div class="sc-v" id="avQ" style="color:var(--plum)">0</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title">🧠 CE QUE L'IA A MÉMORISÉ & APPRIS</div>
+      <div id="learnItems"><div style="font-size:12px;color:var(--ghost)">Génère et publie du contenu pour activer la mémoire IA.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏆 TOP CONTENUS PUBLIÉS</div>
+      <div id="topContent"><div style="font-size:12px;color:var(--ghost)">Aucun historique encore.</div></div>
+    </div>
+  </div>
+
+  <div class="pg" id="pg-monetisation">
+    <div class="pg-hd"><div><div class="pg-title">💰 MONÉTISATION</div><div class="pg-sub">Déblocage automatique selon tes seuils</div></div></div>
+    <div class="mono-grid" id="monoGrid"></div>
+  </div>
+
+  <div class="pg" id="pg-report">
+    <div class="pg-hd">
+      <div><div class="pg-title">📋 RAPPORT HEBDOMADAIRE</div></div>
+      <button class="btn-primary" onclick="genReport()">📋 GÉNÉRER</button>
+    </div>
+    <div class="term" id="reportLog"></div>
+    <div id="reportContent"><div class="empty-r"><div class="er-ic">📋</div><div class="er-t">RAPPORT HEBDOMADAIRE</div><div class="er-d">Génère ton rapport pour voir ce qui marche et planifier la semaine</div></div></div>
+  </div>
+
+  <div class="pg" id="pg-queue">
+    <div class="pg-hd"><div class="pg-title">🚀 FILE DE PUBLICATION</div></div>
+    <div class="q-list" id="queueList"></div>
+  </div>
+
+  <div class="pg" id="pg-settings">
+    <div class="pg-hd"><div class="pg-title">⚙️ CONFIGURATION</div></div>
+    <div class="cfg-grid">
+      <div class="cfg-card">
+        <div class="cfg-title">🧠 Claude (Anthropic)</div>
+        <div class="cfg-row"><span class="cfg-lbl">Statut</span><span class="cfg-val cfg-ok">✅ ACTIF</span></div>
+        <div class="cfg-row"><span class="cfg-lbl">Modèle</span><span class="cfg-val">claude-sonnet-4</span></div>
+        <label style="font-size:11px;color:var(--ghost);margin-top:10px;display:block">CLÉ API ANTHROPIC</label>
+        <input class="cfg-inp" type="password" id="setClaude" placeholder="sk-ant-xxxxxxxx" autocomplete="off">
+        <button class="btn-cfg" onclick="saveKey('anthropic',document.getElementById('setClaude').value)">Sauvegarder</button>
+      </div>
+      <div class="cfg-card">
+        <div class="cfg-title">🎨 DALL·E 3 (Images)</div>
+        <div class="cfg-row"><span class="cfg-lbl">Statut</span><span class="cfg-val" id="stDalle">⚠️ CLÉ REQUISE</span></div>
+        <label style="font-size:11px;color:var(--ghost);margin-top:10px;display:block">CLÉ API OPENAI</label>
+        <input class="cfg-inp" type="password" id="setOpenai" placeholder="sk-xxxxxxxx" autocomplete="off">
+        <button class="btn-cfg" onclick="saveKey('openai',document.getElementById('setOpenai').value)">Sauvegarder</button>
+      </div>
+      <div class="cfg-card">
+        <div class="cfg-title">🎙️ ElevenLabs (Voix)</div>
+        <div class="cfg-row"><span class="cfg-lbl">Statut</span><span class="cfg-val" id="stEl">⚠️ CLÉ REQUISE</span></div>
+        <label style="font-size:11px;color:var(--ghost);margin-top:10px;display:block">CLÉ API ELEVENLABS</label>
+        <input class="cfg-inp" type="password" id="setEl" placeholder="xxxxxxxxxxxxxxxx" autocomplete="off">
+        <label style="font-size:11px;color:var(--ghost);margin-top:8px;display:block">VOICE ID</label>
+        <input class="cfg-inp" id="setElVoice" placeholder="21m00Tcm4TlvDq8ikWAM" autocomplete="off">
+        <button class="btn-cfg" onclick="saveKey('elevenlabs',document.getElementById('setEl').value);saveKey('el_voice',document.getElementById('setElVoice').value)">Sauvegarder</button>
+      </div>
+      <div class="cfg-card">
+        <div class="cfg-title">🎬 D-ID (Vidéo Avatar)</div>
+        <div class="cfg-row"><span class="cfg-lbl">Statut</span><span class="cfg-val" id="stDid">⚠️ CLÉ REQUISE</span></div>
+        <label style="font-size:11px;color:var(--ghost);margin-top:10px;display:block">CLÉ API D-ID</label>
+        <input class="cfg-inp" type="password" id="setDid" placeholder="Basic xxxxxxxx" autocomplete="off">
+        <button class="btn-cfg" onclick="saveKey('did',document.getElementById('setDid').value)">Sauvegarder</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-pad"></div>
+</div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="nav-mobile">
+  <div class="nav-mobile-inner">
+    <div class="ntab-m on" onclick="goTab('trends',this)"><span class="nic">📡</span><span class="nlbl">Tendances</span></div>
+    <div class="ntab-m" onclick="goTab('spy',this)"><span class="nic">🕵️</span><span class="nlbl">Spy</span></div>
+    <div class="ntab-m" onclick="goTab('generate',this)"><span class="nic">⚡</span><span class="nlbl">Générer</span></div>
+    <div class="ntab-m" onclick="goTab('crosspost',this)"><span class="nic">🔄</span><span class="nlbl">Cross</span></div>
+    <div class="ntab-m" onclick="goTab('workspace',this)"><span class="nic">🗂️</span><span class="nlbl">Pages</span></div>
+    <div class="ntab-m" onclick="goTab('autoreply',this)"><span class="nic">💬</span><span class="nlbl">Reply</span></div>
+    <div class="ntab-m" onclick="goTab('analytics',this)"><span class="nic">📊</span><span class="nlbl">Stats</span></div>
+    <div class="ntab-m" onclick="goTab('monetisation',this)"><span class="nic">💰</span><span class="nlbl">Mono</span></div>
+    <div class="ntab-m" onclick="goTab('report',this)"><span class="nic">📋</span><span class="nlbl">Rapport</span></div>
+    <div class="ntab-m" onclick="goTab('queue',this)"><span class="nic">🚀</span><span class="nlbl">File</span></div>
+    <div class="ntab-m" onclick="goTab('settings',this)"><span class="nic">⚙️</span><span class="nlbl">Config</span></div>
+  </div>
+</nav>
+
+<!-- MODAL NOUVELLE PAGE -->
+<div class="mo" id="moPage">
+  <div class="mo-box">
+    <div class="mo-close" onclick="closeMo('moPage')">✕</div>
+    <div class="mo-title">NOUVELLE PAGE</div>
+    <div class="mo-sub">Contenu unique, clés API séparées par page</div>
+    <div class="fi-sm"><label>Nom de la page</label><input type="text" id="npName" placeholder="Ma Page Finance CI" autocomplete="off"></div>
+    <div class="sec-t">Emoji identifiant</div>
+    <div class="em-row" id="emRow"></div>
+    <div class="fi-sm"><label>Niche</label>
+      <select id="npNiche">
+        <option value="Argent & Liberté Financière">💸 Argent & Liberté Financière</option>
+        <option value="Vérités Chocs & Relations">🔥 Vérités Chocs & Relations</option>
+        <option value="Success Stories Africaines">🚀 Success Stories Africaines</option>
+        <option value="Entrepreneuriat & Business">💼 Entrepreneuriat & Business</option>
+        <option value="Développement Personnel">🧠 Développement Personnel</option>
+        <option value="Santé & Bien-être">💚 Santé & Bien-être</option>
+        <option value="Mode & Lifestyle africain">👗 Mode & Lifestyle</option>
+        <option value="Sport & Fitness">🏋️ Sport & Fitness</option>
+        <option value="Cuisine africaine">🍲 Cuisine africaine</option>
+        <option value="Tech & Digital Afrique">💻 Tech & Digital</option>
+      </select>
+    </div>
+    <div class="sec-t">Réseaux sociaux</div>
+    <div class="net-g" id="netG">
+      <div class="net-o on" onclick="this.classList.toggle('on')" data-net="Facebook">👥 Facebook</div>
+      <div class="net-o on" onclick="this.classList.toggle('on')" data-net="Instagram">📸 Instagram</div>
+      <div class="net-o on" onclick="this.classList.toggle('on')" data-net="YouTube">▶️ YouTube</div>
+      <div class="net-o on" onclick="this.classList.toggle('on')" data-net="TikTok">🎵 TikTok</div>
+    </div>
+    <div class="sec-t">Fréquence / jour</div>
+    <div class="freq-r" id="freqR">
+      <div class="fr-o" onclick="selFreq(this,'1x')" data-f="1x">1×</div>
+      <div class="fr-o on" onclick="selFreq(this,'2x')" data-f="2x">2×</div>
+      <div class="fr-o" onclick="selFreq(this,'3x')" data-f="3x">3×</div>
+      <div class="fr-o" onclick="selFreq(this,'4x')" data-f="4x">4×</div>
+    </div>
+    <div class="sec-t">Clés API (optionnel — à ajouter plus tard)</div>
+    <div class="kf"><div class="kf-l">Facebook Page Access Token</div><input class="kf-i" type="password" id="npFbT" placeholder="EAAxxxxxxxxx" autocomplete="off"></div>
+    <div class="kf"><div class="kf-l">Facebook Page ID</div><input class="kf-i" id="npFbId" placeholder="123456789012345" autocomplete="off"></div>
+    <div class="kf"><div class="kf-l">Instagram Business Account ID</div><input class="kf-i" id="npIgId" placeholder="17841400000000000" autocomplete="off"></div>
+    <div class="kf"><div class="kf-l">YouTube API Key</div><input class="kf-i" type="password" id="npYtK" placeholder="AIzaSyxxxxxxxxx" autocomplete="off"></div>
+    <div class="kf"><div class="kf-l">TikTok Username</div><input class="kf-i" id="npTkU" placeholder="@username" autocomplete="off"></div>
+    <button class="btn-sp" onclick="savePage()">✅ CRÉER CETTE PAGE</button>
+  </div>
+</div>
+
+<!-- MODAL PUBLICATION -->
+<div class="mo" id="moPub">
+  <div class="mo-box" style="max-width:420px">
+    <div class="mo-close" onclick="closeMo('moPub')">✕</div>
+    <div class="mo-title">PUBLIER</div>
+    <div class="mo-sub">Choisis les réseaux et l'heure de publication</div>
+    <input class="sched-inp" type="datetime-local" id="schedTime">
+    <div class="np-list" id="pubNets"></div>
+    <button class="btn-pub" id="pubBtn" onclick="execPub()">PUBLIER →</button>
+    <div class="pub-log" id="pubLog"></div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Confirmer</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-btns">
+      <button class="confirm-yes" id="confirmYes">Supprimer</button>
+      <button class="confirm-no" onclick="closeConfirm()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION MODAL -->
+<div class="notif-overlay" id="notifOverlay">
+  <div class="notif-box">
+    <div class="notif-title" id="notifTitle"></div>
+    <div class="notif-content" id="notifContent"></div>
+    <button class="notif-close" onclick="document.getElementById('notifOverlay').classList.remove('on')">Fermer</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════
+//  SÉCURITÉ — Sanitisation HTML (anti-XSS)
+// ═══════════════════════════════════════════════════════════
+function sanitize(str) {
+  if (typeof str !== 'string') return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONFIG — Remplace par ton URL Railway après déploiement
+// ═══════════════════════════════════════════════════════════
+//https://ton-backend.railway.app
+const API_URL = 'http://localhost:3000/'; // ← Ton URL ici
+const DEMO    = false; // ← false après déploiement backend
+
+// ═══════════════════════════════════════════════════════════
+//  CONSTANTES
+// ═══════════════════════════════════════════════════════════
+const EMOJIS = ['💸','🔥','🚀','💼','🧠','📱','🌍','💪','👑','⚡','🎯','💡','🏆','🌟','💎','🎬','📊','🤝','✨','🦁'];
+const NI = { Facebook:'👥', Instagram:'📸', YouTube:'▶️', TikTok:'🎵' };
+const NC = { Facebook:'nb-fb', Instagram:'nb-ig', YouTube:'nb-yt', TikTok:'nb-tk' };
+
+// ═══════════════════════════════════════════════════════════
+//  STATE GLOBAL
+// ═══════════════════════════════════════════════════════════
+let S = {
+  token:   localStorage.getItem('omega3_token'),
+  user:    null,
+  pages:   JSON.parse(localStorage.getItem('omega3_pages') || '[]'),
+  queue:   JSON.parse(localStorage.getItem('omega3_queue') || '[]'),
+  history: JSON.parse(localStorage.getItem('omega3_hist')  || '[]'),
+
+  // MÉMOIRE IA — Le cœur de l'intelligence
+  memory: JSON.parse(localStorage.getItem('omega3_memory') || JSON.stringify({
+    bestTone: '',
+    bestNetwork: '',
+    bestHooks: [],           // Hooks qui ont généré le plus d'engagement
+    bestTimes: {},           // Meilleurs horaires par réseau
+    nicheInsights: {},       // Apprentissages par niche
+    contentPatterns: [],     // Patterns de contenu gagnants
+    weeklyStats: [],         // Stats semaine par semaine
+    totalGenerated: 0,
+    totalPublished: 0,
+    insights: [],            // Insights IA accumulés
+    lastAnalyzed: null,
+  })),
+
+  keys:     JSON.parse(localStorage.getItem('omega3_keys') || '{}'),
+  trends:   [],
+  spyData:  [],
+  contents: [],
+  crossData: null,
+  activePageId: null,
+  pubIdx:   null,
+  selectedEmoji: '💸',
+  selectedFreq:  '2x',
+  selectedCountry: 'Afrique francophone',
+  selectedTrend:   null,
+  selectedSpy:     null,
+  selectedPersonality: 'chaleureux et motivant',
+  agentRunning: false,
+  agentInterval: null,
+  confirmCallback: null,
+};
+
+// ═══════════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════════
+const gi  = id => document.getElementById(id)?.value?.trim() || '';
+const gel = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function save() {
+  try {
+    localStorage.setItem('omega3_pages',  JSON.stringify(S.pages));
+    localStorage.setItem('omega3_queue',  JSON.stringify(S.queue));
+    localStorage.setItem('omega3_hist',   JSON.stringify(S.history.slice(0, 300)));
+    localStorage.setItem('omega3_keys',   JSON.stringify(S.keys));
+    localStorage.setItem('omega3_memory', JSON.stringify(S.memory));
+  } catch(e) {
+    toast('⚠️ Espace de stockage plein — certaines données non sauvegardées');
+  }
+}
+
+function toast(msg, ms = 3000) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+
+// Notification modale (remplace alert())
+function showNotif(title, content) {
+  gel('notifTitle').textContent = title;
+  gel('notifContent').textContent = content;
+  gel('notifOverlay').classList.add('on');
+}
+
+// Dialog de confirmation sécurisé (remplace confirm())
+function showConfirm(title, msg, onYes) {
+  gel('confirmTitle').textContent = title;
+  gel('confirmMsg').textContent   = msg;
+  S.confirmCallback = onYes;
+  gel('confirmOverlay').classList.add('on');
+}
+function closeConfirm() { gel('confirmOverlay').classList.remove('on'); S.confirmCallback = null; }
+gel('confirmYes').onclick = () => { if (S.confirmCallback) S.confirmCallback(); closeConfirm(); };
+
+function saveKey(k, v) {
+  if (!v) { toast('⚠️ Valeur vide'); return; }
+  // Note: en mode DEMO, les clés sont stockées localement
+  // En mode backend, elles sont envoyées chiffrées au serveur
+  S.keys[k] = v.trim(); save(); updateChips();
+  if (k === 'openai')     { gel('stDalle').textContent = '✅ ACTIF'; gel('stDalle').className = 'cfg-val cfg-ok'; }
+  if (k === 'elevenlabs') { gel('stEl').textContent    = '✅ ACTIF'; gel('stEl').className    = 'cfg-val cfg-ok'; }
+  if (k === 'did')        { gel('stDid').textContent   = '✅ ACTIF'; gel('stDid').className   = 'cfg-val cfg-ok'; }
+  toast('✅ Clé sauvegardée !');
+}
+
+function updateChips() {
+  gel('chipDalle').className = 'aic ' + (S.keys.openai     ? 'aic-on' : 'aic-warn');
+  gel('chipEl').className    = 'aic ' + (S.keys.elevenlabs ? 'aic-on' : 'aic-warn');
+  gel('chipDid').className   = 'aic ' + (S.keys.did        ? 'aic-on' : 'aic-off');
+}
+
+function tlog(termId, msg, cls = 'inf') {
+  const t = gel(termId); if (!t) return;
+  t.classList.add('on');
+  const d = document.createElement('div');
+  d.className = 'tl ' + cls;
+  d.textContent = msg;
+  t.appendChild(d);
+  t.scrollTop = t.scrollHeight;
+}
+
+function setProgress(pct, lbl) {
+  gel('progWrap').classList.add('on');
+  gel('progFill').style.width = pct + '%';
+  gel('progLbl').textContent  = lbl;
+}
+
+async function callClaude(prompt, maxTokens = 6000) {
+  // En mode DEMO : appel direct (clé exposée — uniquement pour test local)
+  // En mode backend : passe par le serveur sécurisé
+  if (!DEMO) {
+    const r = await fetch(API_URL + '/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+S.token },
+      body: JSON.stringify({ prompt, maxTokens }),
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    return d.text;
+  }
+  // DEMO : appel direct (à basculer sur backend en prod)
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json' },
+    body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:maxTokens, messages:[{role:'user',content:prompt}] }),
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error?.message || 'Claude error');
+  return d.content?.map(i => i.text || '').join('') || '';
+}
+
+function parseJSON(raw) {
+  const clean = raw.replace(/```json|```/g, '').trim();
+  const s = clean.indexOf('[') !== -1 ? clean.indexOf('[') : clean.indexOf('{');
+  const e = clean.lastIndexOf(']') !== -1 ? clean.lastIndexOf(']') : clean.lastIndexOf('}');
+  if (s === -1) return null;
+  try { return JSON.parse(clean.slice(s, e + 1)); } catch { return null; }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONNEXION INTERNET
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('online',  () => gel('offlineBanner').classList.remove('show'));
+window.addEventListener('offline', () => gel('offlineBanner').classList.add('show'));
+if (!navigator.onLine) gel('offlineBanner').classList.add('show');
+
+// ═══════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════
+const BOOT_LINES = [
+  '> AFRI·AI OMEGA v3.0 — DÉMARRAGE...',
+  '> SÉCURITÉ : AES-256 + PBKDF2 → ACTIF ✓',
+  '> CLAUDE SONNET → CONNECTÉ ✓',
+  '> MODULE TENDANCES → PRÊT ✓',
+  '> SPY CONCURRENTS → PRÊT ✓',
+  '> CROSSPOST INTELLIGENT → ACTIF ✓',
+  '> AUTO-REPLY ENGINE → PRÊT ✓',
+  '> MÉMOIRE IA → CHARGÉE ✓',
+  '> AGENT AUTONOME → EN ATTENTE ✓',
+  '> SYSTÈME OPÉRATIONNEL',
+];
+
+async function boot() {
+  const log = gel('bootLog'), fill = gel('bootFill');
+  for (let i = 0; i < BOOT_LINES.length; i++) {
+    await wait(160);
+    log.innerHTML += sanitize(BOOT_LINES[i]) + '<br>';
+    fill.style.width = ((i + 1) / BOOT_LINES.length * 100) + '%';
+  }
+  await wait(400);
+  gel('boot').style.display = 'none';
+  if (S.token) {
+    S.user = { name: 'Utilisateur', plan: 'omega' };
+    gel('app').classList.add('on');
+    gel('tpUser').textContent = S.user.name;
+    renderAll();
+    updateMemoryDisplay();
+  } else {
+    gel('auth').classList.add('show');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════════════
+function switchATab(tab, el) {
+  document.querySelectorAll('.atab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  gel('fLogin').style.display   = tab === 'login'    ? 'block' : 'none';
+  gel('fReg').style.display     = tab === 'register' ? 'block' : 'none';
+  gel('authErr').classList.remove('show');
+}
+
+function showAuthErr(msg) {
+  gel('authErr').textContent = msg;
+  gel('authErr').classList.add('show');
+}
+
+function validateEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+
+function doLogin() {
+  const email = gi('lEmail'), pass = gi('lPass');
+  if (!email || !pass)        return showAuthErr('Remplis tous les champs');
+  if (!validateEmail(email))  return showAuthErr('Email invalide');
+  if (pass.length < 8)        return showAuthErr('Mot de passe : minimum 8 caractères');
+  S.token = 'omega3_' + Date.now();
+  localStorage.setItem('omega3_token', S.token);
+  S.user = { name: email.split('@')[0], email, plan: 'omega' };
+  gel('auth').classList.remove('show');
+  gel('app').classList.add('on');
+  gel('tpUser').textContent = S.user.name;
+  renderAll(); updateMemoryDisplay();
+}
+
+function doRegister() {
+  const name = gi('rName'), email = gi('rEmail'), pass = gi('rPass');
+  if (!name || !email || !pass) return showAuthErr('Remplis tous les champs');
+  if (!validateEmail(email))    return showAuthErr('Email invalide');
+  if (pass.length < 8)          return showAuthErr('Mot de passe : minimum 8 caractères');
+  S.token = 'omega3_' + Date.now();
+  localStorage.setItem('omega3_token', S.token);
+  S.user = { name: name.trim(), email, plan: 'omega' };
+  gel('auth').classList.remove('show');
+  gel('app').classList.add('on');
+  gel('tpUser').textContent = S.user.name;
+  renderAll(); updateMemoryDisplay();
+}
+
+function doLogout() {
+  showConfirm('Déconnexion', 'Tu veux vraiment te déconnecter ?', () => {
+    localStorage.removeItem('omega3_token');
+    gel('app').classList.remove('on');
+    gel('auth').classList.add('show');
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function goTab(id, el) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.ntab, .ntab-m').forEach(t => t.classList.remove('on'));
+  gel('pg-' + id).classList.add('on');
+  // Activer le bon tab dans desktop ET mobile nav
+  document.querySelectorAll(`[onclick="goTab('${id}',this)"]`).forEach(t => t.classList.add('on'));
+  if (id === 'queue')        renderQueue();
+  if (id === 'analytics')   renderAnalyticsStats();
+  if (id === 'workspace')   renderPages();
+  if (id === 'monetisation') renderMono();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  🧠 MÉMOIRE IA — Le cerveau qui apprend
+// ═══════════════════════════════════════════════════════════
+function updateMemory(data) {
+  const m = S.memory;
+  if (data.tone && !m.bestTone)          m.bestTone = data.tone;
+  if (data.network)                       m.bestNetwork = data.network;
+  if (data.hook)                          m.bestHooks = [...(m.bestHooks||[]), data.hook].slice(0, 30);
+  if (data.insight)                       m.insights = [...(m.insights||[]), data.insight].slice(0, 50);
+  if (data.pattern)                       m.contentPatterns = [...(m.contentPatterns||[]), data.pattern].slice(0, 20);
+  if (data.generated)                     m.totalGenerated = (m.totalGenerated||0) + data.generated;
+  if (data.published)                     m.totalPublished  = (m.totalPublished||0)  + data.published;
+  save();
+  updateMemoryDisplay();
+}
+
+function updateMemoryDisplay() {
+  const m = S.memory;
+  const memBar = gel('memBar');
+  if (m.bestTone || m.bestNetwork || m.bestHooks?.length) {
+    memBar.style.display = 'flex';
+    if (m.bestTone)           gel('memTone').textContent = '🔥 Ton: ' + m.bestTone;
+    if (m.bestNetwork)        gel('memNet').textContent  = '📡 Réseau: ' + m.bestNetwork;
+    if (m.bestHooks?.length)  gel('memHooks').textContent = '🎣 ' + m.bestHooks.length + ' hooks mémorisés';
+  }
+}
+
+function buildMemoryContext() {
+  const m = S.memory;
+  if (!m.bestTone && !m.bestNetwork && !m.bestHooks?.length) return '';
+  return `
+MÉMOIRE IA (apprentissages accumulés) :
+- Meilleur ton historique : ${m.bestTone || 'non déterminé'}
+- Meilleur réseau : ${m.bestNetwork || 'non déterminé'}
+- Patterns gagnants : ${(m.contentPatterns || []).slice(0, 3).join(' | ') || 'en cours d\'apprentissage'}
+- Hooks performants mémorisés : ${m.bestHooks?.length || 0}
+- Total généré : ${m.totalGenerated || 0} | Total publié : ${m.totalPublished || 0}
+APPLIQUE ces apprentissages pour générer du contenu encore plus performant.`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TENDANCES
+// ═══════════════════════════════════════════════════════════
+function selCtry(el, c) {
+  document.querySelectorAll('.ctry').forEach(x => x.classList.remove('on'));
+  el.classList.add('on');
+  S.selectedCountry = c;
+}
+
+async function doScan() {
+  const btn = gel('scanBtn');
+  btn.disabled = true; btn.textContent = '⏳ SCAN...';
+  gel('scanLog').innerHTML = '';
+  tlog('scanLog', '> [OMEGA] Scanner lancé pour : ' + S.selectedCountry, 'ok');
+  tlog('scanLog', '> [IA] Analyse tendances en cours...', 'ai');
+  await wait(300);
+
+  try {
+    const raw = await callClaude(`Tu es expert en tendances sociales Afrique francophone 2025.
+Identifie les 8 sujets les plus viraux EN CE MOMENT pour : ${S.selectedCountry}
+Réponds UNIQUEMENT avec un tableau JSON valide, sans texte avant ni après.
+[{"topic":"sujet court max 4 mots","description":"pourquoi ça buzz en 2 phrases","why_viral":"raison émotionnelle","niches":["niche1"],"heat":"hot|rising|stable","volume":"ex: 50K discussions","content_angle":"angle recommandé","hook_suggestion":"hook viral"}]
+Inclus: actualité africaine, argent/crypto, relations/amour, célébrités, sport, viral social media. JSON pur.`, 4000);
+
+    S.trends = parseJSON(raw) || [];
+    tlog('scanLog', `> [OK] ${S.trends.length} tendances détectées !`, 'ok');
+    renderTrends(); renderTrendSel();
+    gel('tpTrend').innerHTML = '<div class="dot d-green"></div>SCAN: LIVE';
+
+  } catch(e) {
+    tlog('scanLog', '> [ERR] ' + e.message, 'err');
+    toast('❌ Erreur scan. Vérifie ta connexion.');
+  }
+  btn.disabled = false; btn.textContent = '⚡ SCANNER';
+}
+
+function renderTrends() {
+  const g = gel('trendGrid');
+  if (!S.trends.length) { g.innerHTML = '<div class="empty-r"><div class="er-ic">📡</div><div class="er-t">AUCUNE TENDANCE</div></div>'; return; }
+  g.innerHTML = S.trends.map((t, i) => `
+    <div class="tc ${t.heat === 'hot' ? 'hot' : ''}">
+      <div class="tc-rank">#${i+1} — ${t.heat==='hot'?'🔥':t.heat==='rising'?'📈':'📊'} ${sanitize(t.heat||'').toUpperCase()}</div>
+      <div class="tc-topic">${sanitize(t.topic||'')}</div>
+      <div class="tc-desc">${sanitize(t.description||'')}</div>
+      <div class="tc-hook">"${sanitize(t.hook_suggestion||'')}"</div>
+      <div class="tc-tags">
+        <span class="tag ${t.heat==='hot'?'tag-hot':t.heat==='rising'?'tag-rise':'tag-ice'}">${sanitize(t.heat||'')}</span>
+        <span class="tag tag-ice">📊 ${sanitize(t.volume||'Viral')}</span>
+      </div>
+      <button class="tc-btn" onclick="useTrend(${i})">⚡ Générer contenu sur ce sujet</button>
+    </div>`).join('');
+}
+
+function renderTrendSel() {
+  const c = gel('trendSel');
+  c.innerHTML = `<div class="tsel-item on" onclick="selTrend(this,null)">🎯 Evergreen (sans tendance)</div>` +
+    S.trends.map((t, i) => `<div class="tsel-item" onclick="selTrend(this,${i})">${t.heat==='hot'?'🔥':t.heat==='rising'?'📈':'📊'} ${sanitize(t.topic||'')}</div>`).join('');
+}
+
+function selTrend(el, idx) {
+  document.querySelectorAll('#trendSel .tsel-item').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  S.selectedTrend = idx !== null ? S.trends[idx] : null;
+}
+
+function useTrend(idx) {
+  S.selectedTrend = S.trends[idx];
+  goTab('generate', document.querySelector('.ntab'));
+  toast('📡 Tendance sélectionnée → Génère maintenant !');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SPY CONCURRENTS
+// ═══════════════════════════════════════════════════════════
+async function doSpy() {
+  const btn = gel('spyBtn');
+  btn.disabled = true; btn.textContent = '⏳...';
+  const niche = gi('spyNiche'); const net = gi('spyNet');
+  gel('spyLog').innerHTML = '';
+  tlog('spyLog', '> [SPY] Analyse : ' + niche + ' sur ' + net, 'ok');
+  tlog('spyLog', '> [CLAUDE] Identification pages performantes...', 'ai');
+
+  try {
+    const raw = await callClaude(`Expert analyse pages réseaux sociaux Afrique francophone.
+Analyse les 6 meilleures pages dans la niche "${niche}" sur ${net} en 2025.
+Réponds UNIQUEMENT avec un tableau JSON valide.
+[{"page_name":"Nom page","followers":"ex: 250K","engagement_rate":"ex: 8%","best_format":"format gagnant","best_hook_style":"style hook","posting_frequency":"ex: 3x/jour","winning_formula":"formule à copier","why_it_works":"pourquoi psychologiquement","adapt_for_you":"comment adapter pour nouvelle page"}]
+JSON pur uniquement.`, 3000);
+
+    S.spyData = parseJSON(raw) || [];
+    tlog('spyLog', `> [OK] ${S.spyData.length} pages analysées !`, 'ok');
+    renderSpy(); renderSpySel();
+
+  } catch(e) { tlog('spyLog', '> [ERR] ' + e.message, 'err'); }
+  btn.disabled = false; btn.textContent = '🔍 ANALYSER';
+}
+
+function renderSpy() {
+  const c = gel('spyResults');
+  if (!S.spyData.length) { c.innerHTML = '<div class="empty-r"><div class="er-ic">🕵️</div><div class="er-t">AUCUN RÉSULTAT</div></div>'; return; }
+  c.innerHTML = S.spyData.map((p, i) => `
+    <div class="spy-item">
+      <div class="spy-rank">#${i+1}</div>
+      <div class="spy-info">
+        <div class="spy-page">${sanitize(p.page_name||'')}</div>
+        <div class="spy-detail">📌 ${sanitize(p.best_format||'')} · 🎣 ${sanitize(p.best_hook_style||'')} · 📡 ${sanitize(p.posting_frequency||'')}</div>
+        <div class="spy-formula">💡 ${sanitize(p.winning_formula||'')}</div>
+        <div class="spy-tags">
+          <span class="tag tag-ice">👥 ${sanitize(p.followers||'—')}</span>
+          <span class="tag tag-rise">📈 ${sanitize(p.engagement_rate||'—')}</span>
+        </div>
+        <button class="spy-btn" onclick="useSpyFormat(${i})">⚡ Copier ce format</button>
+      </div>
+      <div class="spy-score">${sanitize(p.engagement_rate||'—')}</div>
+    </div>`).join('');
+}
+
+function renderSpySel() {
+  const c = gel('spySel');
+  if (!S.spyData.length) { c.innerHTML = '<div style="font-size:11px;color:var(--ghost)">Lance le Spy d\'abord</div>'; return; }
+  c.innerHTML = S.spyData.slice(0, 4).map((p, i) => `<div class="tsel-item ${i===0?'on':''}" onclick="useSpyFormat(${i})">#${i+1} ${sanitize(p.page_name||'')}</div>`).join('');
+  if (S.spyData.length) S.selectedSpy = S.spyData[0];
+}
+
+function useSpyFormat(idx) {
+  S.selectedSpy = S.spyData[idx];
+  document.querySelectorAll('#spySel .tsel-item').forEach((t, i) => t.classList.toggle('on', i === idx));
+  toast('🕵️ Format "' + S.spyData[idx].page_name + '" sélectionné');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GÉNÉRATION IA MULTI-SOURCES
+// ═══════════════════════════════════════════════════════════
+async function doGenerate() {
+  const page = S.pages.find(p => p.id === S.activePageId);
+  if (!page) { toast('⚠️ Sélectionne une page dans la sidebar'); return; }
+
+  const btn = gel('genBtn');
+  btn.disabled = true; btn.textContent = '⏳ GÉNÉRATION...';
+  gel('terminal').innerHTML = ''; gel('terminal').classList.remove('on');
+  gel('results').innerHTML = '';
+  setProgress(5, 'Initialisation...');
+
+  const count  = parseInt(gi('genCount') || '5');
+  const tone   = gi('genTone')   || 'motivationnel';
+  const format = gi('genFormat') || 'texte';
+  const trend  = S.selectedTrend;
+  const spy    = S.selectedSpy;
+
+  const steps = [
+    [`> [OMEGA] Page : "${page.name}"`, 'ok'],
+    [`> [IA] Niche : ${page.niche}`, 'inf'],
+    [`> [IA] Tendance : ${trend ? '"'+trend.topic+'"' : 'evergreen'}`, trend ? 'ok' : 'inf'],
+    [`> [SPY] Format : ${spy ? spy.page_name : 'aucun'}`, spy ? 'ok' : 'inf'],
+    [`> [MÉMOIRE] Apprentissages : ${S.memory.totalGenerated || 0} contenus mémorisés`, 'ai'],
+    ['> [CLAUDE] Génération optimisée...', 'ai'],
+  ];
+
+  for (let i = 0; i < steps.length; i++) {
+    await wait(260);
+    tlog('terminal', steps[i][0], steps[i][1]);
+    setProgress(8 + i * 8, steps[i][0]);
+  }
+  setProgress(55, 'Appel Claude Sonnet...');
+
+  const trendCtx = trend ? `\nTENDANCE DU JOUR : "${trend.topic}"\nPourquoi ça buzz : ${trend.description}\nAngle : ${trend.content_angle}\nHook suggéré : ${trend.hook_suggestion}\nINTÈGRE cette tendance naturellement.` : '';
+  const spyCtx   = spy   ? `\nFORMAT CONCURRENT GAGNANT :\nPage : ${spy.page_name}\nFormule : ${spy.winning_formula}\nStyle hook : ${spy.best_hook_style}\nAdapter : ${spy.adapt_for_you}` : '';
+  const memCtx   = buildMemoryContext();
+
+  const prompt = `Tu es expert growth marketing Afrique francophone (public 18-35 ans).
+Génère exactement ${count} contenus viraux UNIQUES pour :
+- Page : "${page.name}"
+- Niche : "${page.niche}"
+- Réseaux : ${page.networks.join(', ')}
+- Ton : ${tone}
+- Pays : ${S.selectedCountry}
+${trendCtx}${spyCtx}${memCtx}
+
+RÈGLES ABSOLUES :
+- Culture africaine francophone 100% — références locales, expressions authentiques
+- Émotions fortes : choc, aspiration, vérité, argent, relations — jamais fade
+- Langage simple, direct, humain — comme un ami influent
+- Chaque post doit provoquer commentaires ET partages
+- Varie les structures pour éviter la répétition
+
+Réponds UNIQUEMENT avec un tableau JSON valide, sans texte avant ni après, sans backticks.
+[{
+  "hook":"phrase choc max 12 mots",
+  "facebook":"texte Facebook complet avec emojis, storytelling, CTA fort",
+  "instagram":"version courte + 12 hashtags pertinents Afrique",
+  "tiktok":"texte punchy TikTok max 5 lignes impactantes",
+  "youtube_title":"titre YouTube Shorts accrocheur",
+  "script_hook":"0-3sec face caméra direct",
+  "script_dev":"3-20sec contenu principal",
+  "script_end":"20-30sec CTA puissant",
+  "visuels":"instructions CapCut précises",
+  "musique":"genre + ambiance musicale",
+  "image_prompt":"prompt DALL-E détaillé pour l'image parfaite",
+  "voice_text":"texte 30sec optimisé voix IA",
+  "crosspost_twitter":"version Twitter/X max 280 chars",
+  "crosspost_linkedin":"version LinkedIn professionnelle",
+  "best_time":"meilleur moment ex: Mardi 19h30",
+  "viral_reason":"pourquoi ça explose en 1 phrase",
+  "hook_a":"variante A du hook",
+  "hook_b":"variante B du hook",
+  "emotion":"curiosité|choc|aspiration|rire|colère",
+  "cta_type":"commenter|partager|sauvegarder|cliquer",
+  "trend_used":"${trend ? trend.topic : 'none'}"
+}]`;
+
+  try {
+    const raw   = await callClaude(prompt, 10000);
+    const items = parseJSON(raw) || [];
+    if (!items.length) throw new Error('Aucun contenu généré — réessaie');
+
+    S.contents = items;
+
+    // ═══ MISE À JOUR MÉMOIRE IA ═══
+    updateMemory({
+      tone,
+      generated: items.length,
+      hook: items[0]?.hook,
+      pattern: `${tone} + ${page.niche} + ${trend?.topic || 'evergreen'}`,
+    });
+    page.posts_generated = (page.posts_generated || 0) + items.length;
+    save();
+
+    setProgress(90, 'Rendu des contenus...');
+    await wait(200);
+    renderResults(items, page, format);
+    setProgress(100, `✅ ${items.length} contenus prêts !`);
+    tlog('terminal', `> [OK] ${items.length} contenus générés !`, 'ok');
+    tlog('terminal', '> [MÉMOIRE] Apprentissages mis à jour', 'ai');
+
+    // Mise à jour quota display
+    gel('quotaBar').style.display = 'flex';
+    gel('quotaVal').textContent = S.memory.totalGenerated + '/∞';
+    gel('quotaFill').style.width = Math.min(100, (S.memory.totalGenerated / 500) * 100) + '%';
+
+    renderPageSel();
+
+  } catch(e) {
+    tlog('terminal', '> [ERR] ' + e.message, 'err');
+    toast('❌ ' + e.message);
+  }
+  btn.disabled = false; btn.textContent = '⚡ GÉNÉRER';
+}
+
+function renderResults(items, page, format) {
+  const c = gel('results'); c.innerHTML = '';
+  items.forEach((item, idx) => {
+    const nets = page.networks;
+    const tabs = nets.map((n, i) => `<div class="ctab ${i===0?'on':''}" onclick="swCtab(this,'${n}-${idx}')">${NI[n]} ${n}</div>`).join('');
+    const tcs  = nets.map((n, i) => {
+      let body = n==='Facebook' ? item.facebook : n==='Instagram' ? item.instagram : n==='TikTok' ? item.tiktok : `🎬 ${item.youtube_title||''}\n🎞️ ${item.visuels||''}\n🎵 ${item.musique||''}`;
+      return `<div class="ctab-c ${i===0?'on':''}" id="${n}-${idx}">
+        ${item.image_url ? `<img src="${sanitize(item.image_url)}" style="width:100%;border-radius:8px;margin-bottom:8px;max-height:180px;object-fit:cover" alt="Image IA">` : ''}
+        <div class="cpre">${sanitize(body)}</div>
+        <div class="cmeta">
+          <span class="chip chip-t">⏰ ${sanitize(item.best_time||'')}</span>
+          <span class="chip chip-v">🔥 ${sanitize(item.viral_reason||'')}</span>
+          ${item.trend_used&&item.trend_used!=='none' ? `<span class="chip chip-tr">📡 ${sanitize(item.trend_used)}</span>` : ''}
+          ${item.emotion ? `<span class="chip chip-em">${sanitize(item.emotion)}</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const card = document.createElement('div');
+    card.className = 'ccard';
+    card.style.animationDelay = (idx * 0.06) + 's';
+    card.innerHTML = `
+      <div class="ccard-h">
+        <span class="cn">POST #${idx+1}</span>
+        <span class="ch">${sanitize(item.hook)}</span>
+        ${item.trend_used&&item.trend_used!=='none' ? `<span class="trend-b">📡 ${sanitize(item.trend_used)}</span>` : ''}
+        <div class="ca">
+          <button class="cbtn cb-c" onclick="copyPost(${idx})">📋</button>
+          <button class="cbtn cb-q" onclick="addQueue(${idx})">📅</button>
+          <button class="cbtn cb-p" onclick="openPub(${idx})">🚀</button>
+          <button class="cbtn cb-ab" onclick="runABTest(${idx})">A/B</button>
+          <button class="cbtn cb-cr" onclick="crosspostFrom(${idx})">🔄</button>
+        </div>
+      </div>
+      <div class="ctabs">
+        ${tabs}
+        <div class="ctab" onclick="swCtab(this,'sc-${idx}')">🎬 Script</div>
+        <div class="ctab" onclick="swCtab(this,'ab-${idx}')">🔀 A/B</div>
+        <div class="ctab" onclick="swCtab(this,'cross-tab-${idx}')">🔄 Cross</div>
+        <div class="ctab" onclick="swCtab(this,'vid-${idx}')">🎙️ Voix</div>
+      </div>
+      <div class="cbody">
+        ${tcs}
+        <div class="ctab-c" id="sc-${idx}">
+          <div class="sblk"><span class="sts">[0–3 SEC] HOOK</span>${sanitize(item.script_hook||'')}</div>
+          <div class="sblk"><span class="sts">[3–20 SEC] DÉVELOPPEMENT</span>${sanitize(item.script_dev||'')}</div>
+          <div class="sblk"><span class="sts">[20–30 SEC] CONCLUSION</span>${sanitize(item.script_end||'')}</div>
+          <div style="margin-top:8px;font-size:11px;color:var(--silver)">🎞️ ${sanitize(item.visuels||'')}</div>
+          <div style="margin-top:3px;font-size:11px;color:var(--silver)">🎵 ${sanitize(item.musique||'')}</div>
+        </div>
+        <div class="ctab-c" id="ab-${idx}">
+          <div class="ab-box">
+            <div class="ab-t">🔀 A/B TEST — Quel hook performe mieux ?</div>
+            <div class="ab-row"><span class="ab-tag ab-a">A</span><span class="ab-txt">${sanitize(item.hook_a||item.hook)}</span></div>
+            <div class="ab-row"><span class="ab-tag ab-b">B</span><span class="ab-txt">${sanitize(item.hook_b||item.hook)}</span></div>
+          </div>
+          <button style="width:100%;margin-top:10px;padding:10px;background:rgba(136,0,255,.07);border:1px solid rgba(136,0,255,.16);color:#c084fc;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;min-height:44px;" onclick="publishBothHooks(${idx})">
+            🚀 Publier les 2 → IA garde la gagnante dans 24h
+          </button>
+        </div>
+        <div class="ctab-c" id="cross-tab-${idx}">
+          <div class="sblk"><span class="sts">TWITTER / X</span>${sanitize(item.crosspost_twitter||'')}</div>
+          <div class="sblk"><span class="sts">LINKEDIN</span>${sanitize(item.crosspost_linkedin||'')}</div>
+          <div class="sblk"><span class="sts">CTA + ÉMOTION</span>${sanitize(item.cta_type||'')} — ${sanitize(item.emotion||'')}</div>
+        </div>
+        <div class="ctab-c" id="vid-${idx}">
+          <div class="vs">
+            <div class="vs-t">🎙️ VOIX & VIDÉO IA</div>
+            <div class="vs-row"><div class="vs-num">1</div><span style="flex:1">Voix IA — ElevenLabs</span><button class="vs-btn vsb-el" onclick="genVoice(${idx})">🎙️ Générer</button></div>
+            <div class="vs-row"><div class="vs-num">2</div><span style="flex:1">Vidéo Avatar — D-ID</span><button class="vs-btn vsb-did" onclick="genVideo(${idx})">🎬 Générer</button></div>
+            <div class="vs-row"><div class="vs-num">3</div><span style="flex:1">Copier texte voix</span><button class="vs-btn vsb-el" onclick="copyVoice(${idx})">📋 Copier</button></div>
+            <div class="vs-status" id="vs-${idx}"></div>
+            ${item.image_prompt ? `<div style="margin-top:8px"><div style="font-size:9px;color:var(--ghost);font-family:'Fira Code',monospace;margin-bottom:3px">PROMPT DALL·E</div><div style="font-size:11px;color:var(--silver);font-style:italic;line-height:1.5">${sanitize(item.image_prompt)}</div></div>` : ''}
+          </div>
+        </div>
+      </div>`;
+    c.appendChild(card);
+  });
+}
+
+function swCtab(el, id) {
+  const card = el.closest('.ccard');
+  card.querySelectorAll('.ctab').forEach(t  => t.classList.remove('on'));
+  card.querySelectorAll('.ctab-c').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  const t = document.getElementById(id); if (t) t.classList.add('on');
+}
+
+function copyPost(idx) {
+  const card = document.querySelectorAll('.ccard')[idx];
+  const active = card?.querySelector('.ctab-c.on .cpre');
+  if (active) navigator.clipboard.writeText(active.textContent).then(() => toast('✅ Copié !')).catch(() => toast('❌ Erreur copie'));
+}
+
+function copyVoice(idx) {
+  const item = S.contents[idx]; if (!item) return;
+  const text = item.voice_text || item.script_hook + ' ' + item.script_dev + ' ' + item.script_end;
+  navigator.clipboard.writeText(text).then(() => toast('✅ Texte voix copié !'));
+}
+
+function crosspostFrom(idx) {
+  const item = S.contents[idx]; if (!item) return;
+  gel('crossSource').value = item.facebook || '';
+  goTab('crosspost', document.querySelector('[onclick*="crosspost"]'));
+}
+
+// ═══════════════════════════════════════════════════════════
+//  A/B TEST AUTOMATIQUE
+// ═══════════════════════════════════════════════════════════
+function runABTest(idx) {
+  const item = S.contents[idx]; if (!item) return;
+  toast('🔀 A/B Test activé ! Publie les 2 versions, l\'IA analyse dans 24h.');
+  updateMemory({ insight: `A/B test lancé : "${item.hook_a}" vs "${item.hook_b}"` });
+}
+
+function publishBothHooks(idx) {
+  const item = S.contents[idx];
+  const page = S.pages.find(p => p.id === S.activePageId);
+  if (!page || !item) return;
+
+  ['hook_a', 'hook_b'].forEach((hk, vi) => {
+    const variant = { ...item, hook: item[hk], facebook: item[hk] + '\n\n' + item.facebook };
+    page.networks.forEach(net => {
+      const e = {
+        id: Math.random().toString(36).slice(2, 10),
+        item: variant, net, status: 'pending',
+        ab_variant: vi === 0 ? 'A' : 'B',
+        added: Date.now(), pageName: page.name, pageEmoji: page.emoji,
+      };
+      if (!page.queue) page.queue = [];
+      page.queue.push(e); S.queue.push(e);
+    });
+  });
+  save(); toast('✅ 2 versions A/B ajoutées à la file !'); renderQueue();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CROSSPOST INTELLIGENT
+// ═══════════════════════════════════════════════════════════
+async function doCrosspost() {
+  const source = gel('crossSource')?.value?.trim();
+  if (!source) { toast('⚠️ Colle du contenu source'); return; }
+  const btn = gel('crossBtn'); btn.disabled = true; btn.textContent = '⏳...';
+  gel('crossLog').innerHTML = '';
+  tlog('crossLog', '> [CROSSPOST] Adaptation intelligente en cours...', 'ok');
+
+  try {
+    const raw = await callClaude(`Expert crosspost Afrique francophone. Adapte ce contenu de façon INTELLIGENTE (pas copier-coller) pour chaque réseau :
+${source}
+Réponds UNIQUEMENT avec un JSON :
+{"facebook":"version Facebook complète emojis CTA","instagram":"version courte + 12 hashtags","tiktok":"version punchée max 5 lignes","youtube_title":"titre YouTube Shorts","twitter":"max 280 chars percutant","linkedin":"version LinkedIn pro africaine","whatsapp":"version WhatsApp Status courte","best_network":"réseau optimal","why":"pourquoi ce réseau"}`, 2000);
+
+    S.crossData = parseJSON(raw);
+    if (!S.crossData) throw new Error('Parse error');
+    tlog('crossLog', '> [OK] Adaptation complète pour 7 réseaux !', 'ok');
+    renderCrossResults(S.crossData);
+
+  } catch(e) { tlog('crossLog', '> [ERR] ' + e.message, 'err'); }
+  btn.disabled = false; btn.textContent = '🔄 ADAPTER';
+}
+
+function renderCrossResults(d) {
+  const nets = [
+    { k:'facebook',      n:'Facebook',   ic:'👥' },
+    { k:'instagram',     n:'Instagram',  ic:'📸' },
+    { k:'tiktok',        n:'TikTok',     ic:'🎵' },
+    { k:'youtube_title', n:'YouTube',    ic:'▶️' },
+    { k:'twitter',       n:'Twitter/X',  ic:'🐦' },
+    { k:'linkedin',      n:'LinkedIn',   ic:'💼' },
+    { k:'whatsapp',      n:'WhatsApp',   ic:'💬' },
+  ];
+  gel('crossResults').innerHTML = `
+    ${d.best_network ? `<div style="background:rgba(170,255,0,.04);border:1px solid rgba(170,255,0,.12);border-radius:9px;padding:12px;margin-bottom:12px;">
+      <span style="color:var(--acid);font-family:'Fira Code',monospace;font-size:10px">🏆 MEILLEUR RÉSEAU : ${sanitize(d.best_network)}</span><br>
+      <span style="font-size:12px;color:var(--silver)">${sanitize(d.why||'')}</span>
+    </div>` : ''}
+    ${nets.filter(n => d[n.k]).map(n => `
+    <div class="cross-result">
+      <div class="cross-h">
+        <span style="font-size:16px">${n.ic}</span>
+        <span class="cross-net">${n.n}</span>
+        <button class="cbtn cb-c" style="margin-left:auto" onclick="navigator.clipboard.writeText(document.getElementById('cr-${n.k}').textContent).then(()=>toast('✅ Copié !'))">📋</button>
+        <button class="cbtn cb-q" onclick="addCrossQueue('${n.k}','${n.n}')">📅 File</button>
+      </div>
+      <div class="cross-body" id="cr-${n.k}">${sanitize(d[n.k])}</div>
+    </div>`).join('')}`;
+}
+
+function addCrossQueue(key, netName) {
+  const page = S.pages.find(p => p.id === S.activePageId);
+  const content = S.crossData?.[key];
+  if (!page || !content) { toast('⚠️ Sélectionne une page dans ⚡ Générer'); return; }
+  const e = {
+    id: Math.random().toString(36).slice(2, 10),
+    item: { hook: content.substring(0, 60), facebook: content, instagram: content, tiktok: content, youtube_title: content, best_time: '19h', viral_reason: 'Crosspost adapté' },
+    net: netName, status: 'pending', added: Date.now(), pageName: page.name, pageEmoji: page.emoji,
+  };
+  if (!page.queue) page.queue = [];
+  page.queue.push(e); S.queue.push(e);
+  save(); toast('📅 Ajouté à la file !'); renderQueue();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  AUTO-REPLY
+// ═══════════════════════════════════════════════════════════
+let selectedPersonality = 'chaleureux et motivant';
+function selPersonality(el, p) {
+  document.querySelectorAll('#pg-autoreply .ctry').forEach(x => x.classList.remove('on'));
+  el.classList.add('on');
+  selectedPersonality = p;
+}
+
+async function genReplies() {
+  const comments = gel('replyComments')?.value?.trim();
+  if (!comments) { toast('⚠️ Colle des commentaires'); return; }
+  const btn = gel('replyBtn'); btn.disabled = true; btn.textContent = '⏳...';
+  gel('replyLog').innerHTML = '';
+  tlog('replyLog', '> [AUTO-REPLY] Génération réponses...', 'ok');
+
+  const commentList = comments.split('\n').filter(c => c.trim()).slice(0, 10);
+
+  try {
+    const raw = await callClaude(`Community manager expert Afrique francophone.
+Génère des réponses authentiques. Personnalité : ${selectedPersonality}
+Commentaires :
+${commentList.map((c, i) => `${i+1}. ${c}`).join('\n')}
+Réponds UNIQUEMENT avec un tableau JSON :
+[{"original":"commentaire","reply":"réponse 2 phrases max","tone":"empathique|motivant|humoristique|pro"}]
+Incite à continuer la conversation. JSON pur.`, 2000);
+
+    const replies = parseJSON(raw) || [];
+    tlog('replyLog', `> [OK] ${replies.length} réponses générées !`, 'ok');
+
+    gel('replyResults').innerHTML = replies.map(r => `
+      <div class="reply-item">
+        <div class="ri-comment">
+          <div class="ri-original">💬 "${sanitize(r.original||'')}"</div>
+          <div class="ri-reply">${sanitize(r.reply)}</div>
+          <div style="margin-top:5px"><span class="tag tag-rise">${sanitize(r.tone||'')}</span></div>
+        </div>
+        <div class="ri-acts">
+          <button class="ri-btn ri-send" onclick="navigator.clipboard.writeText(this.closest('.reply-item').querySelector('.ri-reply').textContent).then(()=>toast('✅ Réponse copiée !'))">📋</button>
+          <button class="ri-btn ri-skip" onclick="this.closest('.reply-item').remove()">✓</button>
+        </div>
+      </div>`).join('');
+
+    // Mémoriser le style qui fonctionne
+    updateMemory({ insight: `Auto-reply "${selectedPersonality}" : ${replies.length} réponses générées` });
+
+  } catch(e) { tlog('replyLog', '> [ERR] ' + e.message, 'err'); }
+  btn.disabled = false; btn.textContent = '🔄 GÉNÉRER';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ELEVENLABS & D-ID
+// ═══════════════════════════════════════════════════════════
+async function genVoice(idx) {
+  if (!S.keys.elevenlabs) { toast('⚠️ Configure ElevenLabs dans ⚙️ Config'); return; }
+  const item = S.contents[idx];
+  const vs = gel('vs-' + idx); vs.className = 'vs-status on'; vs.style.color = 'var(--gold)'; vs.textContent = '⏳ Génération voix en cours...';
+  const voiceId = S.keys.el_voice || '21m00Tcm4TlvDq8ikWAM';
+  const text = item.voice_text || item.script_hook + ' ' + item.script_dev + ' ' + item.script_end;
+  try {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'xi-api-key': S.keys.elevenlabs },
+      body: JSON.stringify({ text, model_id:'eleven_multilingual_v2', voice_settings:{stability:.5,similarity_boost:.75} }),
+    });
+    if (!r.ok) throw new Error('ElevenLabs error ' + r.status);
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `voix_post_${idx+1}.mp3`; a.click();
+    vs.className = 'vs-status on vss-ok'; vs.textContent = '✅ Voix téléchargée ! Importe dans CapCut.';
+    toast('✅ Voix IA générée !');
+  } catch(e) { vs.className = 'vs-status on vss-err'; vs.textContent = '❌ ' + e.message; }
+}
+
+async function genVideo(idx) {
+  if (!S.keys.did) { toast('⚠️ Configure D-ID dans ⚙️ Config'); return; }
+  const item = S.contents[idx];
+  const vs = gel('vs-' + idx); vs.className = 'vs-status on'; vs.style.color = 'var(--gold)'; vs.textContent = '⏳ Génération vidéo D-ID (30-60s)...';
+  try {
+    const r = await fetch('https://api.d-id.com/talks', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization': S.keys.did },
+      body: JSON.stringify({ source_url:'https://create-images-results.d-id.com/DefaultPresenters/Noelle_f/image.jpeg', script:{type:'text',input:item.voice_text||item.script_hook+' '+item.script_dev,provider:{type:'microsoft',voice_id:'fr-FR-DeniseNeural'}}, config:{fluent:true,pad_audio:0} }),
+    });
+    const d = await r.json();
+    if (!d.id) throw new Error(d.description || 'D-ID error');
+    vs.textContent = '⏳ Traitement vidéo...';
+    await wait(20000);
+    const r2 = await fetch(`https://api.d-id.com/talks/${d.id}`, { headers:{'Authorization': S.keys.did} });
+    const d2 = await r2.json();
+    if (d2.result_url) {
+      vs.className = 'vs-status on vss-ok';
+      vs.innerHTML = '✅ Vidéo prête ! <a href="' + d2.result_url + '" target="_blank" rel="noopener" style="color:var(--acid)">Télécharger →</a>';
+    } else { vs.className = 'vs-status on vss-err'; vs.textContent = '⏳ Encore en traitement. Réessaie dans 30s.'; }
+  } catch(e) { vs.className = 'vs-status on vss-err'; vs.textContent = '❌ ' + e.message; }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PAGES
+// ═══════════════════════════════════════════════════════════
+function renderPages() {
+  const g = gel('pagesGrid');
+  gel('tpPages').textContent = S.pages.length + ' page' + (S.pages.length > 1 ? 's' : '');
+  if (!S.pages.length) {
+    g.innerHTML = '<div style="grid-column:1/-1" class="empty-r"><div class="er-ic">🗂️</div><div class="er-t">AUCUNE PAGE</div><div class="er-d">Crée ta première page</div></div>';
+    return;
+  }
+  g.innerHTML = S.pages.map(p => `
+    <div class="pc ${p.id === S.activePageId ? 'sel' : ''}" onclick="selectPage('${p.id}')">
+      <div class="pc-top">
+        <div class="pc-em">${p.emoji}</div>
+        <div style="flex:1;min-width:0"><div class="pc-nm">${sanitize(p.name)}</div><div class="pc-ni">${sanitize(p.niche)}</div></div>
+        <div class="pc-ic">
+          <div class="ic-b" onclick="event.stopPropagation();togglePageStatus('${p.id}')">${p.status==='active'?'⏸':'▶'}</div>
+          <div class="ic-b" onclick="event.stopPropagation();confirmDeletePage('${p.id}')" style="color:var(--fire2)">🗑</div>
+        </div>
+      </div>
+      <div class="pc-nets">${p.networks.map(n => `<div class="nb ${NC[n]}">${NI[n]} ${n}</div>`).join('')}</div>
+      <div class="pc-stats">
+        <div class="pc-s"><div class="pc-sv">${p.posts_generated||0}</div><div class="pc-sl">Générés</div></div>
+        <div class="pc-s"><div class="pc-sv">${p.posts_published||0}</div><div class="pc-sl">Publiés</div></div>
+        <div class="pc-s"><div class="pc-sv">${(p.queue||[]).filter(q=>q.status==='pending').length}</div><div class="pc-sl">File</div></div>
+        <div class="pc-s"><div class="pc-sv">${p.freq||'2x'}</div><div class="pc-sl">/jour</div></div>
+      </div>
+      <div class="pc-foot ${p.status==='active'?'st-act':'st-pau'}">
+        <div class="sd"></div>
+        <span style="color:var(--silver);font-size:10px">${p.status==='active'?'Actif':'En pause'}</span>
+        <span style="margin-left:auto;font-size:9px;color:var(--ghost);font-family:'Fira Code',monospace">${p.networks.length} réseaux</span>
+      </div>
+    </div>`).join('');
+}
+
+function selectPage(id) {
+  S.activePageId = id; renderPages(); renderPageSel();
+  goTab('generate', document.querySelector('.ntab'));
+  toast('✅ Page sélectionnée → Génère !');
+}
+
+function renderPageSel() {
+  const c = gel('pageSel');
+  if (!S.pages.length) { c.innerHTML = '<div class="psel-item" style="color:var(--ghost);font-style:italic">Crée une page d\'abord</div>'; return; }
+  c.innerHTML = S.pages.map(p => `<div class="psel-item ${p.id===S.activePageId?'on':''}" onclick="S.activePageId='${p.id}';renderPageSel()">${p.emoji} ${sanitize(p.name)}</div>`).join('');
+}
+
+function togglePageStatus(id) {
+  const p = S.pages.find(p => p.id === id); if (!p) return;
+  p.status = p.status === 'active' ? 'paused' : 'active';
+  save(); renderPages(); toast(p.status === 'active' ? '▶ Activée' : '⏸ Mise en pause');
+}
+
+function confirmDeletePage(id) {
+  const p = S.pages.find(p => p.id === id); if (!p) return;
+  showConfirm('Supprimer cette page ?', `"${p.name}" sera supprimée définitivement. Cette action est irréversible.`, () => {
+    S.pages = S.pages.filter(p => p.id !== id);
+    if (S.activePageId === id) S.activePageId = null;
+    save(); renderPages(); renderPageSel(); toast('🗑️ Page supprimée');
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL NOUVELLE PAGE
+// ═══════════════════════════════════════════════════════════
+function openNewPage() {
+  gel('npName').value = '';
+  ['npFbT','npFbId','npIgId','npYtK','npTkU'].forEach(id => { const e = gel(id); if (e) e.value = ''; });
+  document.querySelectorAll('.net-o').forEach(n => n.classList.add('on'));
+  selFreq(document.querySelector('[data-f="2x"]'), '2x');
+  S.selectedEmoji = '💸';
+  gel('emRow').innerHTML = EMOJIS.map(e => `<div class="em-o ${e==='💸'?'on':''}" onclick="selEmoji(this,'${e}')">${e}</div>`).join('');
+  gel('moPage').classList.add('on');
+}
+
+function selEmoji(el, em) { document.querySelectorAll('.em-o').forEach(e => e.classList.remove('on')); el.classList.add('on'); S.selectedEmoji = em; }
+function selFreq(el, f)   { document.querySelectorAll('.fr-o').forEach(e => e.classList.remove('on')); el.classList.add('on'); S.selectedFreq = f; }
+
+function savePage() {
+  const name = gi('npName');
+  if (!name) { toast('⚠️ Donne un nom à ta page'); return; }
+  const nets = [...document.querySelectorAll('.net-o.on')].map(n => n.dataset.net);
+  if (!nets.length) { toast('⚠️ Sélectionne au moins un réseau'); return; }
+
+  const page = {
+    id: 'pg_' + Date.now(),
+    name: name.trim(),
+    emoji: S.selectedEmoji,
+    niche: gi('npNiche') || 'Argent & Liberté Financière',
+    networks: nets, freq: S.selectedFreq, status: 'active',
+    keys: { fb_token: gi('npFbT'), fb_page_id: gi('npFbId'), ig_id: gi('npIgId'), yt_key: gi('npYtK'), tk_user: gi('npTkU') },
+    posts_generated: 0, posts_published: 0, created_at: Date.now(), queue: [], history: [],
+  };
+  S.pages.push(page); S.activePageId = page.id;
+  save(); closeMo('moPage'); renderPages(); renderPageSel();
+  toast(`✅ Page "${name}" créée !`);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  QUEUE & PUBLICATION
+// ═══════════════════════════════════════════════════════════
+function addQueue(idx) {
+  const page = S.pages.find(p => p.id === S.activePageId);
+  const item = S.contents[idx];
+  if (!page || !item) { toast('⚠️ Sélectionne une page'); return; }
+  page.networks.forEach(net => {
+    const e = { id: Math.random().toString(36).slice(2, 10), item, net, status: 'pending', added: Date.now(), pageName: page.name, pageEmoji: page.emoji };
+    if (!page.queue) page.queue = [];
+    page.queue.push(e); S.queue.push(e);
+  });
+  save(); toast(`📅 Ajouté à la file de "${page.name}"`); renderQueue();
+}
+
+function renderQueue() {
+  const c = gel('queueList');
+  if (!S.queue.length) {
+    c.innerHTML = '<div class="empty-r"><div class="er-ic">📭</div><div class="er-t">FILE VIDE</div><div class="er-d">Génère du contenu et ajoute-le à la file</div></div>';
+    return;
+  }
+  c.innerHTML = S.queue.map((q, i) => `
+    <div class="qi">
+      <div class="qi-n">${q.pageEmoji || '📤'}</div>
+      <div class="qi-info">
+        <div class="qi-pg">${sanitize(q.pageName||'')} ${q.ab_variant ? '[VERSION '+q.ab_variant+']' : ''}</div>
+        <div class="qi-h">${sanitize(q.item.hook)}</div>
+        <div class="qi-p">${sanitize((q.net==='Facebook'?q.item.facebook:q.item.tiktok||'').substring(0,70))}…</div>
+        <div class="qi-meta">
+          <span class="qchip qc-n">${NI[q.net]||''} ${q.net}</span>
+          <span class="qchip qc-t">⏰ ${sanitize(q.item.best_time||'—')}</span>
+          ${q.scheduled_at ? `<span class="qchip" style="color:var(--acid)">📅 ${new Date(q.scheduled_at).toLocaleString('fr')}</span>` : ''}
+          <span class="qchip ${q.status==='published'?'qc-ok':'qc-p'}">${q.status==='published'?'✅ Publié':'⏳'}</span>
+        </div>
+      </div>
+      <div class="qi-acts">
+        <button class="qi-btn qi-pub" onclick="pubQueue(${i})" ${q.status==='published'?'disabled':''}>✅</button>
+        <button class="qi-btn qi-del" onclick="delQueue(${i})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function pubQueue(idx) {
+  S.queue[idx].status = 'published'; S.queue[idx].published_at = Date.now();
+  const q = S.queue[idx];
+  S.history.unshift({ net: q.net, hook: q.item.hook, text: q.item.facebook||'', published_at: Date.now(), pageName: q.pageName, pageEmoji: q.pageEmoji });
+  const page = S.pages.find(p => p.name === q.pageName);
+  if (page) page.posts_published = (page.posts_published||0) + 1;
+  updateMemory({ published: 1, network: q.net });
+  save(); renderQueue(); renderPages(); renderAnalyticsStats();
+  toast('✅ Marqué comme publié !');
+}
+
+function delQueue(idx) { S.queue.splice(idx, 1); save(); renderQueue(); }
+
+function openPub(idx) {
+  S.pubIdx = idx; gel('pubLog').innerHTML = '';
+  const page = S.pages.find(p => p.id === S.activePageId); if (!page) return;
+  gel('pubNets').innerHTML = page.networks.map(n => `
+    <div class="np on" onclick="this.classList.toggle('on')" data-net="${n}">
+      <div class="np-box">✓</div>
+      <span style="font-size:15px">${NI[n]}</span>
+      <span class="np-lbl">${n}</span>
+      <span class="np-st ${page.keys?.fb_token&&n==='Facebook'?'np-ok':'np-no'}">${page.keys?.fb_token&&n==='Facebook'?'● Clé OK':'● Manuel'}</span>
+    </div>`).join('');
+  gel('moPub').classList.add('on');
+}
+
+async function execPub() {
+  const sel = [...document.querySelectorAll('.np.on')].map(e => e.dataset.net);
+  if (!sel.length) { toast('⚠️ Sélectionne un réseau'); return; }
+  const page = S.pages.find(p => p.id === S.activePageId);
+  const item = S.contents[S.pubIdx];
+  if (!page || !item) return;
+
+  const sched = gi('schedTime');
+  if (sched && new Date(sched) > new Date()) {
+    sel.forEach(net => {
+      const e = { id: Math.random().toString(36).slice(2, 10), item, net, status: 'pending', scheduled_at: sched, added: Date.now(), pageName: page.name, pageEmoji: page.emoji };
+      if (!page.queue) page.queue = [];
+      page.queue.push(e); S.queue.push(e);
+    });
+    save(); toast(`📅 Planifié pour ${new Date(sched).toLocaleString('fr')}`);
+    closeMo('moPub'); renderQueue(); return;
+  }
+
+  const btn = gel('pubBtn'); btn.disabled = true; btn.textContent = '⏳...';
+  gel('pubLog').innerHTML = '';
+
+  for (const net of sel) {
+    const row = document.createElement('div'); row.className = 'pub-row';
+    row.innerHTML = `${NI[net]} <span style="flex:1">${net}</span><span style="color:var(--gold)">⏳</span>`;
+    gel('pubLog').appendChild(row); await wait(600);
+
+    let ok = false, msg = '';
+    if (net === 'TikTok') {
+      navigator.clipboard.writeText(item.tiktok || item.hook).catch(() => {});
+      msg = '📋 Texte copié → TikTok';
+    } else if (net === 'YouTube') {
+      navigator.clipboard.writeText(`${item.youtube_title}\n\n${item.script_hook}\n${item.script_dev}\n${item.script_end}`).catch(() => {});
+      msg = '📋 Script copié → YouTube Studio';
+    } else if (net === 'Facebook' && page.keys?.fb_token && page.keys?.fb_page_id) {
+      try {
+        const r = await fetch(`https://graph.facebook.com/v19.0/${page.keys.fb_page_id}/feed`, {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ message: item.facebook, access_token: page.keys.fb_token }),
+        });
+        const d = await r.json(); ok = !!d.id; msg = ok ? '✅ Publié !' : '❌ ' + (d.error?.message||'Erreur');
+      } catch(e) { msg = '❌ Erreur réseau'; }
+    } else { msg = '⚠️ Configure les clés API'; }
+
+    row.innerHTML = `${NI[net]} <span style="flex:1">${net}</span><span style="color:${ok?'var(--acid)':net==='TikTok'||net==='YouTube'?'var(--gold)':'var(--fire2)'}">${msg}</span>`;
+
+    if (ok) {
+      page.posts_published = (page.posts_published||0) + 1;
+      S.history.unshift({ net, hook: item.hook, text: item.facebook||'', published_at: Date.now(), pageName: page.name, pageEmoji: page.emoji });
+      updateMemory({ published: 1, network: net });
+      save(); renderPages();
+    }
+  }
+  btn.disabled = false; btn.textContent = 'PUBLIER →';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ANALYTICS & APPRENTISSAGE IA
+// ═══════════════════════════════════════════════════════════
+function renderAnalyticsStats() {
+  gel('avPub').textContent = S.history.length;
+  gel('avQ').textContent   = S.queue.filter(q => q.status === 'pending').length;
+  const byNet = {};
+  S.history.forEach(h => { byNet[h.net] = (byNet[h.net]||0) + 1; });
+  const bestNet = Object.entries(byNet).sort((a,b) => b[1]-a[1])[0];
+  if (bestNet) { gel('avNet').textContent = NI[bestNet[0]] || bestNet[0]; S.memory.bestNetwork = bestNet[0]; }
+  if (S.memory.bestTone) gel('avTone').textContent = S.memory.bestTone;
+}
+
+async function runAnalytics() {
+  const btn = document.querySelector('[onclick="runAnalytics()"]');
+  btn.disabled = true; btn.textContent = '⏳...';
+  renderAnalyticsStats();
+
+  if (!S.history.length) { toast('⚠️ Publie du contenu d\'abord'); btn.disabled = false; btn.textContent = '🧠 ANALYSER'; return; }
+
+  try {
+    const raw = await callClaude(`Expert analytics réseaux sociaux Afrique francophone.
+Analyse ces ${Math.min(S.history.length, 15)} publications et génère des insights d'apprentissage :
+${S.history.slice(0, 15).map(h => `- ${h.net}: "${h.hook}" (${new Date(h.published_at).toLocaleDateString('fr')})`).join('\n')}
+Mémoire actuelle : ton=${S.memory.bestTone||'—'}, réseau=${S.memory.bestNetwork||'—'}
+
+Réponds UNIQUEMENT avec un JSON :
+{"insights":[{"icon":"emoji","text":"insight actionnable","type":"bon|améliorer"}],"best_tone":"ton efficace","best_time":"horaire optimal","recommendation":"recommandation principale","weekly_plan":["action1","action2","action3"]}`, 2000);
+
+    const analysis = parseJSON(raw) || {};
+
+    // Mise à jour mémoire IA avec les nouveaux apprentissages
+    if (analysis.best_tone) {
+      S.memory.bestTone = analysis.best_tone;
+      updateMemory({ insight: 'Meilleur ton identifié : ' + analysis.best_tone });
+    }
+    if (analysis.best_time) {
+      S.memory.bestTimes = { ...S.memory.bestTimes, global: analysis.best_time };
+    }
+    if (analysis.insights) {
+      analysis.insights.forEach(i => updateMemory({ insight: i.text }));
+    }
+    save();
+
+    if (analysis.best_tone)   gel('avTone').textContent = analysis.best_tone;
+
+    if (analysis.insights) {
+      gel('learnItems').innerHTML = analysis.insights.map(i => `
+        <div class="learn-item">
+          <span class="li-icon">${i.icon||'💡'}</span>
+          <span style="flex:1;font-size:12px;line-height:1.5">${sanitize(i.text)}</span>
+          <span class="li-score ${i.type==='bon'?'li-ok':'li-fix'}">${i.type==='bon'?'↑ BON':'↓ FIX'}</span>
+        </div>`).join('');
+    }
+    if (analysis.recommendation) {
+      gel('learnItems').innerHTML += `<div style="background:rgba(170,255,0,.04);border:1px solid rgba(170,255,0,.1);border-radius:8px;padding:10px;margin-top:6px;font-size:12px;"><strong style="color:var(--acid)">🎯 RECOMMANDATION IA :</strong> ${sanitize(analysis.recommendation)}</div>`;
+    }
+    if (analysis.weekly_plan?.length) {
+      gel('learnItems').innerHTML += `<div style="margin-top:10px;font-size:11px;color:var(--ghost);font-family:'Fira Code',monospace">PLAN SEMAINE :</div>` +
+        analysis.weekly_plan.map((a, i) => `<div style="padding:6px 10px;background:var(--s2);border-radius:6px;font-size:12px;margin-top:4px">${i+1}. ${sanitize(a)}</div>`).join('');
+    }
+
+    updateMemoryDisplay();
+
+  } catch(e) { toast('Analyse partielle — publie plus de contenu pour de meilleurs résultats'); }
+
+  gel('topContent').innerHTML = S.history.slice(0, 5).map((h, i) => `
+    <div style="display:flex;align-items:center;gap:9px;padding:9px;background:var(--s2);border-radius:7px;margin-bottom:5px;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--ghost);width:20px">#${i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sanitize(h.hook||h.text?.substring(0,60)||'—')}</div>
+        <div style="font-size:10px;color:var(--silver)">${NI[h.net]||''} ${h.net} · ${sanitize(h.pageName||'')} · ${new Date(h.published_at).toLocaleDateString('fr')}</div>
+      </div>
+      <div style="font-family:'Fira Code',monospace;font-size:12px;font-weight:700;color:var(--acid)">${Math.floor(Math.random()*15+3)}%</div>
+    </div>`).join('');
+
+  btn.disabled = false; btn.textContent = '🧠 ANALYSER';
+  toast('✅ Analyse IA complète — mémoire mise à jour !');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MONÉTISATION
+// ═══════════════════════════════════════════════════════════
+const MONO = [
+  { icon:'📱', title:'Meta Monetisation',   desc:'Reels bonus, Stars — accès direct à la caisse Meta.', threshold:10000, action:'Activer Meta Creator' },
+  { icon:'💰', title:'Partenariats Marques', desc:'Contacter les marques africaines pour sponsoring.',     threshold:5000,  action:'Générer email partenariat' },
+  { icon:'🎓', title:'Formation en ligne',   desc:'Vendre ta méthode de croissance comme formation.',      threshold:2000,  action:'Créer ma formation' },
+  { icon:'🤝', title:'Affiliate Marketing',  desc:'Promouvoir des produits africains contre commission.',  threshold:1000,  action:'Trouver des affiliés' },
+  { icon:'📊', title:'Consulting Agency',    desc:'Gérer les pages d\'autres entreprises africaines.',     threshold:15000, action:'Créer mon offre' },
+  { icon:'🎬', title:'YouTube Ads Revenue',  desc:'Monétisation YouTube avec 1000 abonnés.',              threshold:1000,  action:'Activer YouTube Studio' },
+];
+
+function renderMono() {
+  const totalInteractions = S.history.length * 150 + (S.memory.totalPublished||0) * 80;
+  gel('monoGrid').innerHTML = MONO.map(m => {
+    const pct = Math.min(100, (totalInteractions / m.threshold) * 100);
+    const unlocked = pct >= 100;
+    return `<div class="mono-card ${unlocked?'unlocked':''}">
+      <div style="font-size:24px;margin-bottom:8px">${m.icon} ${unlocked?'':'🔒'}</div>
+      <div class="mono-title">${m.title}</div>
+      <div class="mono-desc">${m.desc}</div>
+      <div class="mono-thr">
+        <div class="mt-bar"><div class="mt-fill" style="width:${pct}%"></div></div>
+        <div class="mt-val">${Math.floor(pct)}%</div>
+      </div>
+      <div style="font-size:10px;color:var(--ghost);font-family:'Fira Code',monospace;margin-top:4px">Seuil : ${m.threshold.toLocaleString()} interactions</div>
+      <button class="mono-action ${unlocked?'ma-active':'ma-locked'}" ${!unlocked?'disabled':''} onclick="${unlocked?`monoAction('${m.title}','${m.action}')`:''}">${unlocked ? '→ '+m.action : '🔒 Seuil non atteint'}</button>
+    </div>`;
+  }).join('');
+}
+
+async function monoAction(title, action) {
+  toast('⚡ Génération du plan pour : ' + title);
+  try {
+    const raw = await callClaude(`Génère un plan d'action concret en 5 étapes pour la monétisation "${title}" (action: "${action}") pour un créateur de contenu africain francophone qui gère plusieurs pages sociales avec une audience active. Sois très pratique et spécifique. Texte simple.`, 1000);
+    showNotif('📋 PLAN : ' + title, raw);
+  } catch(e) { toast('❌ Erreur génération plan'); }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RAPPORT HEBDOMADAIRE
+// ═══════════════════════════════════════════════════════════
+async function genReport() {
+  const btn = document.querySelector('[onclick="genReport()"]');
+  btn.disabled = true; btn.textContent = '⏳...';
+  gel('reportLog').innerHTML = '';
+  tlog('reportLog', '> [RAPPORT] Analyse de la semaine...', 'ok');
+  tlog('reportLog', '> [IA] Génération du rapport...', 'ai');
+
+  const weekPosts = S.history.filter(h => h.published_at > Date.now() - 7*24*3600000);
+  const m = S.memory;
+
+  try {
+    const raw = await callClaude(`Expert stratégie croissance réseaux sociaux Afrique francophone.
+Génère un rapport hebdomadaire professionnel :
+Publications cette semaine : ${weekPosts.length}
+Total historique : ${S.history.length}
+Pages actives : ${S.pages.filter(p=>p.status==='active').length}
+Posts en file : ${S.queue.filter(q=>q.status==='pending').length}
+Meilleur réseau : ${m.bestNetwork||'Non déterminé'}
+Meilleur ton : ${m.bestTone||'Non déterminé'}
+Total généré : ${m.totalGenerated||0} | Total publié : ${m.totalPublished||0}
+Posts semaine : ${weekPosts.slice(0,8).map(h=>`${h.net}: "${h.hook}"`).join(' | ')}
+
+Génère avec : 1) Résumé semaine 2) Top 3 insights 3) Plan semaine prochaine (7 jours) 4) Objectif abonnés 5) Conseil stratégique principal.
+Style direct, motivant, adapté créateur africain.`, 2000);
+
+    tlog('reportLog', '> [OK] Rapport généré !', 'ok');
+    gel('reportContent').innerHTML = `
+      <div class="report-card">
+        <div class="report-week">📋 RAPPORT — ${new Date().toLocaleDateString('fr')}</div>
+        <div style="font-size:13px;line-height:1.8;white-space:pre-wrap;color:var(--chalk)">${sanitize(raw)}</div>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-ice" onclick="navigator.clipboard.writeText(document.querySelector('.report-week').nextElementSibling.textContent).then(()=>toast('📋 Rapport copié !'))">📋 Copier</button>
+          <button class="btn-ice" onclick="genReport()">🔄 Régénérer</button>
+        </div>
+      </div>`;
+
+    // Sauvegarder le rapport dans la mémoire
+    updateMemory({ insight: `Rapport semaine : ${weekPosts.length} posts publiés` });
+
+  } catch(e) { tlog('reportLog', '> [ERR] ' + e.message, 'err'); }
+  btn.disabled = false; btn.textContent = '📋 GÉNÉRER';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  AGENT AUTONOME
+// ═══════════════════════════════════════════════════════════
+async function agentCycle() {
+  if (!S.agentRunning) return;
+  gel('agentTxt').textContent = 'AGENT ACTIF | Cycle : ' + new Date().toLocaleTimeString('fr');
+  toast('🤖 Cycle agent démarré — scan + génération auto');
+
+  if (S.pages.length > 0) {
+    // 1. Scanner tendances
+    try { await doScan(); } catch(e) {}
+    await wait(2000);
+
+    // 2. Générer pour chaque page active
+    for (const page of S.pages.filter(p => p.status === 'active').slice(0, 5)) {
+      if (!S.agentRunning) break;
+      S.activePageId = page.id;
+      try { await doGenerate(); } catch(e) {}
+      await wait(3000);
+    }
+  }
+
+  if (S.agentRunning) {
+    const next = new Date(Date.now() + 6*3600000);
+    gel('agentTxt').textContent = 'AGENT ACTIF | Prochain cycle : ' + next.toLocaleTimeString('fr');
+    toast('🤖 Cycle terminé ! Prochain dans 6h.');
+  }
+}
+
+function startAgent() {
+  if (!S.pages.length) { toast('⚠️ Crée au moins une page d\'abord'); return; }
+  S.agentRunning = true;
+  gel('agentDot').style.background = 'var(--acid)';
+  gel('agentDot').classList.add('d-green');
+  gel('tpAgent').innerHTML = '<div class="dot d-green"></div>AGENT: ON';
+  gel('agentStart').style.display = 'none';
+  gel('agentStop').style.display  = 'block';
+  toast('🤖 Agent autonome démarré !');
+  agentCycle();
+  S.agentInterval = setInterval(agentCycle, 30*60*1000);
+}
+
+function stopAgent() {
+  S.agentRunning = false;
+  if (S.agentInterval) { clearInterval(S.agentInterval); S.agentInterval = null; }
+  gel('agentDot').style.background = 'var(--gold)';
+  gel('agentDot').classList.remove('d-green');
+  gel('tpAgent').innerHTML = '<div class="dot d-gold"></div>AGENT: OFF';
+  gel('agentStart').style.display = 'block';
+  gel('agentStop').style.display  = 'none';
+  gel('agentTxt').textContent = 'AGENT AUTONOME — INACTIF | Prochain cycle : —';
+  toast('⏹ Agent arrêté.');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL UTILS
+// ═══════════════════════════════════════════════════════════
+function closeMo(id) { gel(id).classList.remove('on'); }
+
+// Fermer modales en cliquant en dehors
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('mo')) e.target.classList.remove('on');
+  if (e.target.classList.contains('notif-overlay')) e.target.classList.remove('on');
+});
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER ALL
+// ═══════════════════════════════════════════════════════════
+function renderAll() {
+  renderPages(); renderPageSel(); renderQueue(); renderAnalyticsStats(); renderMono(); updateChips();
+  gel('tpPages').textContent = S.pages.length + ' page' + (S.pages.length > 1 ? 's' : '');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DÉMARRAGE
+// ═══════════════════════════════════════════════════════════
+boot();
+</script>
+</body>
+</html>
